@@ -7,7 +7,7 @@
 
 [English](README.md) | 中文
 
-> 本包是 [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) 的修改版（修改版仓库：[Eiwamiao/DSH](https://github.com/Eiwamiao/DSH/tree/dsh-plugin-notify-sounds-hao)），原作者 BillCx330，按 MIT 许可证分发；原版权与许可声明见 [LICENSE](LICENSE)。安装本修改版前请先卸载或停用原版 `dsh-plugin-notify-sounds`，不要同时启用两者。
+> 本包是 [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) 的修改版（基于上游 v1.9.8；修改版仓库：[Eiwamiao/DSH](https://github.com/Eiwamiao/DSH/tree/dsh-plugin-notify-sounds-hao)），原作者 BillCx330，按 MIT 许可证分发；原版权与许可声明见 [LICENSE](LICENSE)。安装本修改版前请先卸载或停用原版 `dsh-plugin-notify-sounds`，不要同时启用两者。
 
 **智能体在等你、或干完活时，轻轻响一声。**
 
@@ -149,8 +149,3 @@ dsh plugin --profile <你的 profile> add ./dsh-plugin-notify-sounds-hao
 ## 📜 更新记录
 
 - **v1.0.0**（2026-12-15）基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版：系统通知默认开启；「仅在离开页面时提示」下新增按模式独立保存的「启用提示音」「启用弹窗」「弹窗显示时间」（0 表示插件不主动关闭通知），并调整了设置页缩进与“秒”单位显示。
-- **v1.9.8**（2026-12-14）**修复 DSH 0.3.x 上更新检查与焦点/目标模式/音频路由返回空 403；更新检查改为双源并行查询。** DSH 0.3 的 webServer 已在路由执行前完成信任与凭据检查，并把放行的 Peer 作为第三个参数传给 handler，插件不再重复 `rejectionOf()` → `connection.admit()` 的围栏检查：带 Peer 的请求直接放行，没有 Peer 的 0.2.x 才走原来的鉴权；四条路由（点通知回窗、检查更新、目标模式阶段查询、自定义音效）统一改用新检查。更新检查现在同时询问 npm 官方源与国内镜像，取较新的版本，避免镜像滞后误报「已是最新」；单源超时从 10 秒提到 15 秒，一方先答复后另一方最多再等 3 秒，等不到会取消请求并在结果里记为该源 `no answer in time`。检查失败时，设置行会列出两个源各自的失败原因（超时 / HTTP 状态 / 网络错误码），Host 日志也记录每个源的查询结果。
-- **v1.9.7**（2026-11-27）**兼容 DSH 0.2.3-alpha**（[#8](https://github.com/BillCx330/dsh-plugin-notify-sounds/issues/8)，感谢 @zuosus）。两处接口在新版里换了形状：① 会话状态表被拆成独立服务，Cordis 现在拒绝未声明注入的属性读取，插件一加载就报 `cannot get property "uiSession.sessionStatus" without inject`；② `connection.requestRejection` 被删掉、只留 `admit`，而四条路由（点通知 / 检查更新 / 目标模式 / 音频上传）都靠它鉴权，第一次请求就会失败。改法是运行时自适应：状态表先按旧方式读、读不到再走服务注入；鉴权优先用旧方法、没有才调 `admit`。0.2.2 及更早走的是原来的路径，行为不变。
-- **v1.9.6**（2026-11-22）**「仅离开页面时提示」现在真的包含失焦；macOS 上的标题提醒也恢复了**（[#6](https://github.com/BillCx330/dsh-plugin-notify-sounds/pull/6)、[#7](https://github.com/BillCx330/dsh-plugin-notify-sounds/pull/7)，感谢 @jasonwentf）。① 那个选项以前只看页面是否可见：窗口就摆在屏幕上、你在别的程序里打字时，它仍然算「可见」而保持沉默——现在改用和系统通知相同的判据（不可见 **或** 失焦），选项名与描述也一并改成「仅离开页面时提示」。② macOS 桌面版不绘制标题栏文字，过去因此把标题提醒整个禁用了；实际上窗口标题仍会出现在「窗口」菜单、Mission Control 和 Dock 的窗口列表里，所以开关恢复可用，行内提示写明去哪里看（这一部分由贡献者实测，Windows 侧的行为未改动）。
-
-更早的 40 个版本见 [CHANGELOG.md](https://github.com/BillCx330/dsh-plugin-notify-sounds/blob/main/CHANGELOG.md)。
