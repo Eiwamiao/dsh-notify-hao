@@ -150,9 +150,6 @@ For anyone hacking on the code (exact details live in the source comments):
 
 <a id="changelog"></a>
 
-## 📜 Changelog
+## 📜 Changelog [![English changelog](https://img.shields.io/badge/English_changelog-6b7280)](CHANGELOG.md) [![中文更新记录](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-6b7280)](CHANGELOG.zh.md)
 
 - **v1.0.0** (2026-12-15) Modified fork of `dsh-plugin-notify-sounds` v1.9.8: system notifications are on by default; “Only when you are away from the page” now has independently saved “Enable sound”, “Enable popup”, and “Popup display time” settings for each mode (0 means the plugin never closes the notification itself); settings indentation and the in-field “sec” unit were also adjusted.
-
-[![English changelog](https://img.shields.io/badge/English_changelog-6b7280)](CHANGELOG.md)
-[![中文更新记录](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-6b7280)](CHANGELOG.zh.md)
