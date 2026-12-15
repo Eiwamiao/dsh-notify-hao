@@ -1,6 +1,6 @@
 {
-  "name": "dsh-plugin-notify-sounds-hao",
-  "version": "1.0.0",
+  "name": "dsh-plugin-task-completion-notifications",
+  "version": "1.1.0",
   "description": "DeepSeek Harness 原生风格提示音插件：需要决策或任务完成时播放提示音，点击系统通知可回到窗口并打开对应对话；支持重复提醒、静音时段，以及目标模式下只在最终轮提醒。 · Native-style notification sounds for DeepSeek Harness: a chime when the agent needs your decision or finishes a task, click a system notification to jump back and open that conversation, plus repeat reminders, quiet hours, and goal-mode alerts that wait for the final round.",
   "type": "module",
   "main": "lib/index.js",
@@ -25,12 +25,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Eiwamiao/dsh-plugin-notify-sounds-hao.git"
+    "url": "git+https://github.com/Eiwamiao/dsh-plugin-task-completion-notifications.git"
   },
   "bugs": {
-    "url": "https://github.com/Eiwamiao/dsh-plugin-notify-sounds-hao/issues"
+    "url": "https://github.com/Eiwamiao/dsh-plugin-task-completion-notifications/issues"
   },
-  "homepage": "https://github.com/Eiwamiao/dsh-plugin-notify-sounds-hao#readme",
+  "homepage": "https://github.com/Eiwamiao/dsh-plugin-task-completion-notifications#readme",
   "engines": {
     "dsh": ">=0.3.0-rc.2 <0.4.0"
   },

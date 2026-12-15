@@ -4,10 +4,10 @@
 
 ## 项目定位
 
-- 包名：`dsh-plugin-notify-sounds-hao`
+- 包名：`dsh-plugin-task-completion-notifications`
 - 类型：DeepSeek Harness 插件组合包（bundle），同时包含 Host 端和 Client 端
 - 来源：基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版
-- 仓库：https://github.com/Eiwamiao/dsh-plugin-notify-sounds-hao
+- 仓库：https://github.com/Eiwamiao/dsh-plugin-task-completion-notifications
 - 当前版本：以 `package.json` 的 `version` 为准
 - 许可证：MIT。原版权为 `Copyright (c) 2026 BillCx330`，见 `LICENSE`
 - 运行代码是预构建的 `lib/index.js` 和 `lib/client.js`，本仓库没有构建脚本，不要假设有源码目录
@@ -22,10 +22,10 @@
   - `dsh.bundle.patch` 指向 `cordis.patch.yml`
   - `dsh.client` 声明 Client 端和注入依赖
   - `engines.dsh` 声明兼容的 DSH 版本
-  - `repository`、`homepage`、`bugs` 指向 `Eiwamiao/dsh-plugin-notify-sounds-hao`
+  - `repository`、`homepage`、`bugs` 指向 `Eiwamiao/dsh-plugin-task-completion-notifications`
 - `cordis.patch.yml`
   - Host 端 Loader 插入行
-  - 当前行 id 为 `notify-sounds`，name 为 `dsh-plugin-notify-sounds-hao`
+  - 当前行 id 为 `notify-sounds`，name 为 `dsh-plugin-task-completion-notifications`
 - `lib/index.js`
   - Host 端
   - 导出 Config schema、更新检查路由、焦点路由、目标模式路由、音频存储路由

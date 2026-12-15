@@ -1,14 +1,14 @@
-# dsh-plugin-notify-sounds-hao
+# dsh-plugin-task-completion-notifications
 
 [![DeepSeek Harness plugin](https://img.shields.io/badge/dsh-plugin-8b5cf6.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![npm version](https://img.shields.io/npm/v/dsh-plugin-notify-sounds-hao.svg)](https://www.npmjs.com/package/dsh-plugin-notify-sounds-hao)
-[![npm downloads](https://img.shields.io/npm/dm/dsh-plugin-notify-sounds-hao.svg)](https://www.npmjs.com/package/dsh-plugin-notify-sounds-hao)
+[![npm version](https://img.shields.io/npm/v/dsh-plugin-task-completion-notifications.svg)](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications)
+[![npm downloads](https://img.shields.io/npm/dm/dsh-plugin-task-completion-notifications.svg)](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Changelog](https://img.shields.io/badge/Changelog-6b7280)](#changelog)
 
 English | [中文](README.zh.md)
 
-> This package is a modified fork of [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) (forked from upstream v1.9.8; fork repository: [Eiwamiao/dsh-plugin-notify-sounds-hao](https://github.com/Eiwamiao/dsh-plugin-notify-sounds-hao)), originally by **`BillCx330`** and distributed under the MIT License; the original copyright and permission notice is in [LICENSE](LICENSE). Uninstall or disable the original `dsh-plugin-notify-sounds` before installing this fork — do not enable both.
+> This package is a modified fork of [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) (forked from upstream v1.9.8; fork repository: [Eiwamiao/dsh-plugin-task-completion-notifications](https://github.com/Eiwamiao/dsh-plugin-task-completion-notifications)), originally by **`BillCx330`** and distributed under the MIT License; the original copyright and permission notice is in [LICENSE](LICENSE). Uninstall or disable the original `dsh-plugin-notify-sounds` before installing this fork — do not enable both.
 
 **A soft chime when the agent is waiting for you — or when it is done.**
 
@@ -17,7 +17,7 @@ Notifications while you are right there too: when the agent needs a decision or 
 **Install**: DSH → **Plugins** in the left sidebar → Add plugin, paste the line below (keep the version — a release younger than 24 hours is resolved back to the previous one by pnpm's `minimumReleaseAge`) and press **Install**:
 
 ```
-dsh-plugin-notify-sounds-hao@1.0.0
+dsh-plugin-task-completion-notifications@1.1.0
 ```
 
 ---
@@ -66,13 +66,13 @@ Everything applies immediately — no restart needed.
 ### 🖱️ Simplest: two clicks inside DSH (recommended)
 
 1. In DSH open the **Plugins** panel in the left sidebar and press **Add plugin**;
-2. Paste the package name **with a version** (this plugin is published on [npm](https://www.npmjs.com/package/dsh-plugin-notify-sounds-hao)):
+2. Paste the package name **with a version** (this plugin is published on [npm](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications)):
 
    ```
-   dsh-plugin-notify-sounds-hao@1.0.0
+   dsh-plugin-task-completion-notifications@1.1.0
    ```
 
-   Do not drop the version: pnpm's `minimumReleaseAge` policy keeps a release younger than 24 hours out of automatic resolution, so the bare name resolves to the previous one. The current version is on [npm](https://www.npmjs.com/package/dsh-plugin-notify-sounds-hao?activeTab=versions).
+   Do not drop the version: pnpm's `minimumReleaseAge` policy keeps a release younger than 24 hours out of automatic resolution, so the bare name resolves to the previous one. The current version is on [npm](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications?activeTab=versions).
    (A local directory path works too, but it pins no version.)
 3. Press **Install**, then **restart DSH** once.
 
@@ -83,10 +83,10 @@ The "install source" dropdown above the box picks the download mirror (mainland 
 **Upgrades are installed by the package manager**, so the profile's lockfile moves with the files — a DSH plugin cannot install its own update durably (the manager refuses a package that is already declared, and its remove-then-install step unloads the very code that would finish the install). The plugin therefore only *checks*, and tells you where to install:
 
 - **0.2.2 and later**: **Plugins** in the sidebar → the row shows its version state, click update (no uninstall-and-add).
-- **0.2.1 and earlier**: **Plugins** in the left sidebar → uninstall this plugin under *Installed plugins* → **Add plugin** → paste `dsh-plugin-notify-sounds-hao@<version>` → Install → restart DSH. (Keep the version: pnpm's `minimumReleaseAge` policy keeps a freshly published version out of automatic resolution for its first 24 hours, so the bare name can resolve to the previous release.)
+- **0.2.1 and earlier**: **Plugins** in the left sidebar → uninstall this plugin under *Installed plugins* → **Add plugin** → paste `dsh-plugin-task-completion-notifications@<version>` → Install → restart DSH. (Keep the version: pnpm's `minimumReleaseAge` policy keeps a freshly published version out of automatic resolution for its first 24 hours, so the bare name can resolve to the previous release.)
 
 Uninstalling keeps your settings: preferences and uploaded audio live in the profile (`cordis.patch.yml` and `notify-sounds/sounds/`), so a reinstall restores them — including a clip migrated out of a pre-1.9.0 install.
-- **On a `web` profile**: `dsh plugin --profile <your profile> add dsh-plugin-notify-sounds-hao@<version>`.
+- **On a `web` profile**: `dsh plugin --profile <your profile> add dsh-plugin-task-completion-notifications@<version>`.
 
 The update row also warns when the running version is not what the profile's lockfile records — the state left behind by the pre-1.8.0 self-updater. One reinstall through the package manager fixes it for good.
 
@@ -95,13 +95,13 @@ The update row also warns when the running version is not what the profile's loc
 **Command line** — one command against the profile you actually use:
 
 ```sh
-dsh plugin --profile <your profile> add dsh-plugin-notify-sounds-hao@1.0.0
+dsh plugin --profile <your profile> add dsh-plugin-task-completion-notifications@1.1.0
 ```
 
 **Local tarball** — in the package directory run `pnpm pack` to create the `.tgz`, then install it by its **path on disk**:
 
 ```sh
-dsh plugin --profile <your profile> add ./dsh-plugin-notify-sounds-hao-1.0.0.tgz
+dsh plugin --profile <your profile> add ./dsh-plugin-task-completion-notifications-1.1.0.tgz
 ```
 
 (`dsh plugin add` hands its argument straight to the package manager, so it takes a local file path — a download URL will not work.)
@@ -109,10 +109,10 @@ dsh plugin --profile <your profile> add ./dsh-plugin-notify-sounds-hao-1.0.0.tgz
 **Local directory** — for development or trying unreleased changes:
 
 ```sh
-dsh plugin --profile <your profile> add ./dsh-plugin-notify-sounds-hao
+dsh plugin --profile <your profile> add ./dsh-plugin-task-completion-notifications
 ```
 
-**By hand** — add `"dsh-plugin-notify-sounds-hao": "1.0.0"` to `dependencies` in the profile's `package.json`, append `"dsh-plugin-notify-sounds-hao"` to `dsh.profile.bundles`, then run a package install (e.g. `pnpm install`) in the profile directory so the dependency lands in `node_modules`.
+**By hand** — add `"dsh-plugin-task-completion-notifications": "1.1.0"` to `dependencies` in the profile's `package.json`, append `"dsh-plugin-task-completion-notifications"` to `dsh.profile.bundles`, then run a package install (e.g. `pnpm install`) in the profile directory so the dependency lands in `node_modules`.
 
 The command line writes `dsh.profile.bundles` and installs the dependency for you. The package ships prebuilt artifacts and declares no lifecycle scripts, so nothing is built at install time. **Restart DSH** after installing (everyday upgrades that touch only the client half hot-reload).
 
@@ -132,7 +132,6 @@ The command line writes `dsh.profile.bundles` and installs the dependency for yo
 - **Notification permission** is granted on the Desktop; under restrictive policies the row shows how to allow it manually, everything else keeps working.
 - **macOS system notifications**: the desktop shell grants every permission request, so settings always say "granted" — whether a banner actually appears is up to macOS (System Settings → Notifications → DeepSeek Harness), and unsigned development builds may fail silently. "It says granted but nothing shows" is usually not this plugin.
 - **Popup display time** is the number of seconds the plugin waits before calling `Notification.close()` (0 means the plugin never closes it itself); the OS may still collapse the banner or keep the notification in its own centre according to its policy.
-- **Upgrading from v1.0.0**: since v1.1.0 approvals and questions are separate tracks, so questions default to "Chime" instead of "Bell" — change it back in settings if you prefer.
 
 ## 🧩 Design notes
 
@@ -152,4 +151,5 @@ For anyone hacking on the code (exact details live in the source comments):
 
 ## 📜 Changelog [![English changelog](https://img.shields.io/badge/English_changelog-6b7280)](CHANGELOG.md) [![中文更新记录](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-6b7280)](CHANGELOG.zh.md)
 
+- **v1.1.0** (2026-12-15) Package and repository renamed to `dsh-plugin-task-completion-notifications`; the previous `dsh-plugin-notify-sounds-hao` package name is deprecated. Existing settings and features are unchanged.
 - **v1.0.0** (2026-12-15) Modified fork of `dsh-plugin-notify-sounds` v1.9.8: system notifications are on by default; “Only when you are away from the page” now has independently saved “Enable sound”, “Enable popup”, and “Popup display time” settings for each mode (0 means the plugin never closes the notification itself); clicking a system notification also opens the conversation the alert belongs to; settings indentation and the in-field “sec” unit were also adjusted.

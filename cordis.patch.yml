@@ -1,4 +1,4 @@
-# dsh-plugin-notify-sounds-hao — dsh bundle patch.
+# dsh-plugin-task-completion-notifications — dsh bundle patch.
 #
 # One row: this package's own Host half. The row declares the volatile Config
 # schema the Settings document serves under the `notify-sounds` namespace, and
@@ -9,4 +9,4 @@
 
 - insert:
     - id: notify-sounds
-      name: 'dsh-plugin-notify-sounds-hao'
+      name: 'dsh-plugin-task-completion-notifications'

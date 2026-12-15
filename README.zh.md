@@ -1,14 +1,14 @@
-# dsh-plugin-notify-sounds-hao
+# dsh-plugin-task-completion-notifications
 
 [![DeepSeek Harness plugin](https://img.shields.io/badge/dsh-plugin-8b5cf6.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![npm version](https://img.shields.io/npm/v/dsh-plugin-notify-sounds-hao.svg)](https://www.npmjs.com/package/dsh-plugin-notify-sounds-hao)
-[![npm downloads](https://img.shields.io/npm/dm/dsh-plugin-notify-sounds-hao.svg)](https://www.npmjs.com/package/dsh-plugin-notify-sounds-hao)
+[![npm version](https://img.shields.io/npm/v/dsh-plugin-task-completion-notifications.svg)](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications)
+[![npm downloads](https://img.shields.io/npm/dm/dsh-plugin-task-completion-notifications.svg)](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Changelog](https://img.shields.io/badge/Changelog-6b7280)](#changelog)
 
 [English](README.md) | 中文
 
-> 本包是 [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) 的修改版（基于上游 v1.9.8；修改版仓库：[Eiwamiao/dsh-plugin-notify-sounds-hao](https://github.com/Eiwamiao/dsh-plugin-notify-sounds-hao)），原作者 **`BillCx330`**，按 MIT 许可证分发；原版权与许可声明见 [LICENSE](LICENSE)。安装本修改版前请先卸载或停用原版 `dsh-plugin-notify-sounds`，不要同时启用两者。
+> 本包是 [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) 的修改版（基于上游 v1.9.8；修改版仓库：[Eiwamiao/dsh-plugin-task-completion-notifications](https://github.com/Eiwamiao/dsh-plugin-task-completion-notifications)），原作者 **`BillCx330`**，按 MIT 许可证分发；原版权与许可声明见 [LICENSE](LICENSE)。安装本修改版前请先卸载或停用原版 `dsh-plugin-notify-sounds`，不要同时启用两者。
 
 **智能体在等你、或干完活时，轻轻响一声。**
 
@@ -17,7 +17,7 @@
 **安装**：DSH → 左侧栏「插件」→ 添加插件，粘贴下面这行（**带上版本号**，否则发布不满 24 小时的版本会被 pnpm 的 `minimumReleaseAge` 解析回上一版），点「安装」：
 
 ```
-dsh-plugin-notify-sounds-hao@1.0.0
+dsh-plugin-task-completion-notifications@1.1.0
 ```
 
 ---
@@ -66,13 +66,13 @@ DSH 的状态提示只有视觉——状态点、侧栏标记。你一切到别�
 ### 🖱️ 最简单：在 DSH 里点两下（推荐）
 
 1. 打开 DSH → **左侧栏「插件」**，点**添加插件**；
-2. 在输入框粘贴包名**和版本号**（本插件已发布在 [npm](https://www.npmjs.com/package/dsh-plugin-notify-sounds-hao)）：
+2. 在输入框粘贴包名**和版本号**（本插件已发布在 [npm](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications)）：
 
    ```
-   dsh-plugin-notify-sounds-hao@1.0.0
+   dsh-plugin-task-completion-notifications@1.1.0
    ```
 
-   版本号不要省：pnpm 的 `minimumReleaseAge` 策略会把刚发布不到 24 小时的版本挡在外面，只写包名会解析回上一个版本。想看最新版本号可到 [npm](https://www.npmjs.com/package/dsh-plugin-notify-sounds-hao?activeTab=versions) 查。
+   版本号不要省：pnpm 的 `minimumReleaseAge` 策略会把刚发布不到 24 小时的版本挡在外面，只写包名会解析回上一个版本。想看最新版本号可到 [npm](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications?activeTab=versions) 查。
    （本地目录路径也可以安装，但那样不带版本锁定）
 3. 点**安装**，装完**重启 DSH** 一次。
 
@@ -83,10 +83,10 @@ DSH 的状态提示只有视觉——状态点、侧栏标记。你一切到别�
 **升级由包管理器安装**，这样 profile 的 lockfile 会跟着一起更新——DSH 插件无法自己持久地更新自己（管理器拒绝已声明的包，而它的「先移除再安装」会先卸载掉正要完成安装的代码）。所以插件只负责**检查**，并告诉你从哪里装：
 
 - **0.2.2 及以上**：**左侧栏「插件」** → 本插件那一行会显示版本状态，直接点更新（不用再卸载重装）。
-- **0.2.1 及更早**：**左侧栏「插件」** → 在「已安装插件」里卸载本插件 → **添加插件** → 粘贴 `dsh-plugin-notify-sounds-hao@<版本>` → 安装 → 重启 DSH。（务必带版本号：pnpm 的 `minimumReleaseAge` 会让刚发布不到 24 小时的版本不参与自动解析，只写包名会装回上一个版本。）
+- **0.2.1 及更早**：**左侧栏「插件」** → 在「已安装插件」里卸载本插件 → **添加插件** → 粘贴 `dsh-plugin-task-completion-notifications@<版本>` → 安装 → 重启 DSH。（务必带版本号：pnpm 的 `minimumReleaseAge` 会让刚发布不到 24 小时的版本不参与自动解析，只写包名会装回上一个版本。）
 
 卸载不会丢东西：偏好和自定义音频都存在 profile 里（`cordis.patch.yml` 与 `notify-sounds/sounds/`），重装后自动恢复——包括升级到 1.9.0 时由旧版内嵌音频自动迁移过来的那份。
-- **`web` profile**：`dsh plugin --profile <你的 profile> add dsh-plugin-notify-sounds-hao@<版本>`。
+- **`web` profile**：`dsh plugin --profile <你的 profile> add dsh-plugin-task-completion-notifications@<版本>`。
 
 更新行还会提示「当前版本与 lockfile 记录不一致」——那是 1.8.0 之前的自更新留下的状态，按上面方式重装一次即可永久修好。
 
@@ -95,13 +95,13 @@ DSH 的状态提示只有视觉——状态点、侧栏标记。你一切到别�
 **命令行** —— 对你实际使用的 profile 一条命令：
 
 ```sh
-dsh plugin --profile <你的 profile> add dsh-plugin-notify-sounds-hao@1.0.0
+dsh plugin --profile <你的 profile> add dsh-plugin-task-completion-notifications@1.1.0
 ```
 
 **本地 tarball** —— 在包目录运行 `pnpm pack` 生成 `.tgz`，用它**在磁盘上的路径**安装：
 
 ```sh
-dsh plugin --profile <你的 profile> add ./dsh-plugin-notify-sounds-hao-1.0.0.tgz
+dsh plugin --profile <你的 profile> add ./dsh-plugin-task-completion-notifications-1.1.0.tgz
 ```
 
 （`dsh plugin add` 把参数原样交给包管理器，所以要给本地文件路径，不能填下载地址。）
@@ -109,10 +109,10 @@ dsh plugin --profile <你的 profile> add ./dsh-plugin-notify-sounds-hao-1.0.0.t
 **本地目录** —— 开发或试用未发布的改动：
 
 ```sh
-dsh plugin --profile <你的 profile> add ./dsh-plugin-notify-sounds-hao
+dsh plugin --profile <你的 profile> add ./dsh-plugin-task-completion-notifications
 ```
 
-**手工编辑** —— 在 profile 的 `package.json` 的 `dependencies` 加 `"dsh-plugin-notify-sounds-hao": "1.0.0"`，在 `dsh.profile.bundles` 追加 `"dsh-plugin-notify-sounds-hao"`，然后在 profile 目录跑一次包安装（如 `pnpm install`）把依赖装进 `node_modules`。
+**手工编辑** —— 在 profile 的 `package.json` 的 `dependencies` 加 `"dsh-plugin-task-completion-notifications": "1.1.0"`，在 `dsh.profile.bundles` 追加 `"dsh-plugin-task-completion-notifications"`，然后在 profile 目录跑一次包安装（如 `pnpm install`）把依赖装进 `node_modules`。
 
 命令行方式会自动写入 `dsh.profile.bundles` 并装好依赖，无需手工编辑。包内直接带预构建产物、不声明任何生命周期脚本，安装过程不执行构建脚本。安装后**重启 DSH**（日常升级仅客户端改动时，可热更生效）。
 
@@ -151,4 +151,5 @@ dsh plugin --profile <你的 profile> add ./dsh-plugin-notify-sounds-hao
 
 ## 📜 更新记录 [![English changelog](https://img.shields.io/badge/English_changelog-6b7280)](CHANGELOG.md) [![中文更新记录](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-6b7280)](CHANGELOG.zh.md)
 
+- **v1.1.0**（2026-12-15）插件包名与仓库更名为 `dsh-plugin-task-completion-notifications`；旧包名 `dsh-plugin-notify-sounds-hao` 已弃用。设置与功能保持不变。
 - **v1.0.0**（2026-12-15）基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版：系统通知默认开启；「仅在离开页面时提示」下新增按模式独立保存的「启用提示音」「启用弹窗」「弹窗显示时间」（0 表示插件不主动关闭通知）；点击系统通知会打开对应会话；并调整了设置页缩进与“秒”单位显示。

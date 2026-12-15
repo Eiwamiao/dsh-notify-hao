@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md)
 
+## v1.1.0 - 2026-12-15
+
+插件包名与仓库更名为 `dsh-plugin-task-completion-notifications`；旧包名 `dsh-plugin-notify-sounds-hao` 已弃用。已有设置、路由与功能保持不变。
+
 ## v1.0.0 - 2026-12-15
 
 基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版：
