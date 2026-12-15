@@ -25,12 +25,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Eiwamiao/DSH.git"
+    "url": "git+https://github.com/Eiwamiao/dsh-plugin-notify-sounds-hao.git"
   },
   "bugs": {
-    "url": "https://github.com/Eiwamiao/DSH/issues"
+    "url": "https://github.com/Eiwamiao/dsh-plugin-notify-sounds-hao/issues"
   },
-  "homepage": "https://github.com/Eiwamiao/DSH/tree/dsh-plugin-notify-sounds-hao#readme",
+  "homepage": "https://github.com/Eiwamiao/dsh-plugin-notify-sounds-hao#readme",
   "engines": {
     "dsh": ">=0.3.0-rc.2 <0.4.0"
   },

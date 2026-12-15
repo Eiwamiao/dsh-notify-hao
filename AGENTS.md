@@ -7,7 +7,7 @@
 - 包名：`dsh-plugin-notify-sounds-hao`
 - 类型：DeepSeek Harness 插件组合包（bundle），同时包含 Host 端和 Client 端
 - 来源：基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版
-- 仓库：https://github.com/Eiwamiao/DSH
+- 仓库：https://github.com/Eiwamiao/dsh-plugin-notify-sounds-hao
 - 当前版本：以 `package.json` 的 `version` 为准
 - 许可证：MIT。原版权为 `Copyright (c) 2026 BillCx330`，见 `LICENSE`
 - 运行代码是预构建的 `lib/index.js` 和 `lib/client.js`，本仓库没有构建脚本，不要假设有源码目录
@@ -22,7 +22,7 @@
   - `dsh.bundle.patch` 指向 `cordis.patch.yml`
   - `dsh.client` 声明 Client 端和注入依赖
   - `engines.dsh` 声明兼容的 DSH 版本
-  - `repository`、`homepage`、`bugs` 指向 `Eiwamiao/DSH`
+  - `repository`、`homepage`、`bugs` 指向 `Eiwamiao/dsh-plugin-notify-sounds-hao`
 - `cordis.patch.yml`
   - Host 端 Loader 插入行
   - 当前行 id 为 `notify-sounds`，name 为 `dsh-plugin-notify-sounds-hao`
@@ -107,7 +107,7 @@
 ## 修改流程
 
 1. 先读相关文件，确认现有实现，不要直接覆盖。
-2. 只在仓库 `DSH` 里修改源码；不要修改 profile 的 `node_modules` 或安装目录副本。
+2. 只在本仓库里修改源码；不要修改 profile 的 `node_modules` 或安装目录副本。
 3. 保持中英文文档、README 和 CHANGELOG 同步。
 4. 修改后至少执行：
 
@@ -133,13 +133,13 @@
 4. 在 `CHANGELOG.md` 和 `CHANGELOG.zh.md` 顶部增加同一版本的说明
 5. 搜索并更新 README 中所有硬编码的旧版本号，例如安装示例、CLI 命令、tarball 路径
 6. 如果兼容的 DSH 版本范围变化，更新 `package.json` 的 `engines.dsh`
-7. 提交并打 tag：
+7. 提交并打 tag（本仓库一个仓库对应一个插件，`main` 是发布分支）：
 
    ```sh
    git add .
    git commit -m "Release vX.Y.Z"
    git tag vX.Y.Z
-   git push origin dsh-plugin-notify-sounds-hao --tags
+   git push origin main --tags
    ```
 
 8. 在仓库根目录发布 npm：
