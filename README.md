@@ -4,6 +4,7 @@
 [![npm version](https://img.shields.io/npm/v/dsh-plugin-notify-sounds-hao.svg)](https://www.npmjs.com/package/dsh-plugin-notify-sounds-hao)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-plugin-notify-sounds-hao.svg)](https://www.npmjs.com/package/dsh-plugin-notify-sounds-hao)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Changelog](https://img.shields.io/badge/Changelog-6b7280)](#changelog)
 
 English | [中文](README.zh.md)
 
@@ -147,6 +148,10 @@ For anyone hacking on the code (exact details live in the source comments):
 - **The volume slider** is uncontrolled: dragging paints one CSS custom property and only the release commits, so it never stutters or snaps back.
 - **Theme and layout**: `--dsw-alias-*` tokens throughout, section and row geometry copied from the official preference pages; sound pickers use the official `Menu` dropdown so nothing scrolls sideways.
 
+<a id="changelog"></a>
+
 ## 📜 Changelog
 
 - **v1.0.0** (2026-12-15) Modified fork of `dsh-plugin-notify-sounds` v1.9.8: system notifications are on by default; “Only when you are away from the page” now has independently saved “Enable sound”, “Enable popup”, and “Popup display time” settings for each mode (0 means the plugin never closes the notification itself); settings indentation and the in-field “sec” unit were also adjusted.
+
+[![Full changelog](https://img.shields.io/badge/Full_changelog-6b7280)](CHANGELOG.md)

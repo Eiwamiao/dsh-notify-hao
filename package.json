@@ -15,6 +15,7 @@
     "./cordis.patch.yml": "./cordis.patch.yml"
   },
   "files": [
+    "CHANGELOG.md",
     "lib/index.js",
     "lib/client.js",
     "cordis.patch.yml",

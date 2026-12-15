@@ -4,6 +4,7 @@
 [![npm version](https://img.shields.io/npm/v/dsh-plugin-notify-sounds-hao.svg)](https://www.npmjs.com/package/dsh-plugin-notify-sounds-hao)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-plugin-notify-sounds-hao.svg)](https://www.npmjs.com/package/dsh-plugin-notify-sounds-hao)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Changelog](https://img.shields.io/badge/Changelog-6b7280)](#changelog)
 
 [English](README.md) | 中文
 
@@ -146,6 +147,10 @@ dsh plugin --profile <你的 profile> add ./dsh-plugin-notify-sounds-hao
 - **音量滑杆**：非受控输入，拖动只写 CSS 自定义属性，松手才提交一次，不卡顿、不回弹。
 - **主题与排版**：全部使用 `--dsw-alias-*` 令牌，分区与行几何复刻官方设置页；音效选择用官方 `Menu` 下拉，不会撑出横向滚动。
 
+<a id="changelog"></a>
+
 ## 📜 更新记录
 
 - **v1.0.0**（2026-12-15）基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版：系统通知默认开启；「仅在离开页面时提示」下新增按模式独立保存的「启用提示音」「启用弹窗」「弹窗显示时间」（0 表示插件不主动关闭通知），并调整了设置页缩进与“秒”单位显示。
+
+[![完整更新记录](https://img.shields.io/badge/%E5%AE%8C%E6%95%B4%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-6b7280)](CHANGELOG.md)
