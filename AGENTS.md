@@ -1,0 +1,186 @@
+# AI 维护规范
+
+本文件面向未来维护本仓库的 AI 助手。开始改动前，先完整阅读本文件、`README.md`、`README.zh.md`、`CHANGELOG.md`、`CHANGELOG.zh.md` 和 `package.json`。
+
+## 项目定位
+
+- 包名：`dsh-plugin-notify-sounds-hao`
+- 类型：DeepSeek Harness 插件组合包（bundle），同时包含 Host 端和 Client 端
+- 来源：基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版
+- 仓库：https://github.com/Eiwamiao/DSH
+- 当前版本：以 `package.json` 的 `version` 为准
+- 许可证：MIT。原版权为 `Copyright (c) 2026 BillCx330`，见 `LICENSE`
+- 运行代码是预构建的 `lib/index.js` 和 `lib/client.js`，本仓库没有构建脚本，不要假设有源码目录
+- 发布包根目录就是本仓库根目录
+
+**重要**：不要同时启用上游 `dsh-plugin-notify-sounds` 和本修改版。两者没有配置冲突保护，可能重复发声、重复弹窗或发生设置冲突。
+
+## 目录与职责
+
+- `package.json`
+  - 包名、版本、exports、`files` 白名单
+  - `dsh.bundle.patch` 指向 `cordis.patch.yml`
+  - `dsh.client` 声明 Client 端和注入依赖
+  - `engines.dsh` 声明兼容的 DSH 版本
+  - `repository`、`homepage`、`bugs` 指向 `Eiwamiao/DSH`
+- `cordis.patch.yml`
+  - Host 端 Loader 插入行
+  - 当前行 id 为 `notify-sounds`，name 为 `dsh-plugin-notify-sounds-hao`
+- `lib/index.js`
+  - Host 端
+  - 导出 Config schema、更新检查路由、焦点路由、目标模式路由、音频存储路由
+  - 更新检查的包名常量是 `UPDATE_PACKAGE`
+- `lib/client.js`
+  - Client 端，浏览器模块
+  - 包括提示音引擎、系统通知、设置页 UI、中英文字典
+  - 顶部模块注册的 `id` 必须等于包名
+- `README.md` / `README.zh.md`
+  - 英文、中文说明文档
+  - 两份内容保持同步
+- `CHANGELOG.md` / `CHANGELOG.zh.md`
+  - 英文、中文完整更新记录
+  - 两份内容保持同步
+- `LICENSE`
+  - MIT 许可证，保留原作者的版权和许可声明
+
+## 不可破坏的约定
+
+以下内容没有明确要求时不要改：
+
+1. **包名必须一致**
+   修改包名或重命名包时，以下位置必须一起改：
+   - `package.json` 的 `name`
+   - `cordis.patch.yml` 插入行的 `name`
+   - `lib/client.js` 顶部模块注册的 `id`
+   - `lib/client.js` 中 `STYLE_TAG_ID` 和 `tag.dataset.plugin`
+   - `lib/index.js` 中 `UPDATE_PACKAGE`
+   - `lib/client.js` 中更新提示文案里的安装命令包名
+
+2. **保持已有配置兼容**
+   - 设置命名空间保持 `notify-sounds`
+   - 路由路径保持 `/notify-sounds/*`
+   - 已存在的配置字段名不要随意重命名
+   - 若必须迁移配置，先明确写出迁移方案，并保留旧字段的读取兼容
+
+3. **中英文同步**
+   - `README.md` 与 `README.zh.md` 同步
+   - `CHANGELOG.md` 与 `CHANGELOG.zh.md` 同步
+   - `lib/client.js` 中所有 locale key 必须同时加入 `zh` 和 `en` 字典
+
+4. **保留 DSH 元数据**
+   - `package.json` 中的 `dsh.bundle`、`dsh.client`、`exports` 不要破坏
+   - `cordis.patch.yml` 的插入行必须存在
+   - 发布文件白名单 `files` 必须包含所有运行时需要的文件；新增需要随 npm 分发的文件时要同步加入 `files`
+
+5. **许可证不得随意删除**
+   - 保留 `LICENSE`
+   - 保留原作者 BillCx330 的版权声明和 MIT 许可声明
+   - 可以在保留原声明的前提下追加上游之外的新版权声明，但不能替换或删除原声明
+   - README 顶部 fork 说明应继续指向上游项目与当前 fork 仓库
+
+## 当前行为的关键约定
+
+本修改版在 v1.9.8 基础上新增/调整了以下行为，维护时不要破坏：
+
+- 系统通知主开关 `systemNotify` 默认开启
+- `onlyWhenHidden` 默认关闭
+- 设置页在「仅在离开页面时提示」下有模式独立设置：`awaySound`、`awayPopup`、`awayPopupSeconds` 与 `alwaysSound`、`alwaysPopup`、`alwaysPopupSeconds`
+- 默认值：
+
+  | 模式 | 提示音 | 弹窗 | 弹窗显示时间 |
+  |---|---|---|---|
+  | 离开模式 | 开 | 关 | 1 秒 |
+  | 始终模式 | 开 | 开 | 10 秒 |
+
+- 两种模式的设置各自保存，切换 `onlyWhenHidden` 只切换当前显示的那套，不会覆盖另一套
+- 声音开关控制当前模式是否播放提示音
+- 弹窗必须同时满足：`systemNotify === true` 且当前模式的弹窗开关开启
+- 弹窗显示时间只接受 `0` 或正整数：
+  - `0` 表示插件不主动关闭系统通知
+  - 正整数表示在对应秒数后由插件调用 `Notification.close()`
+- 当「启用弹窗」关闭时，弹窗显示时间输入框禁用并变灰
+- 弹窗是通过浏览器 `Notification` API 发出的系统通知，不是 DSH 内的自绘弹窗
+- 不要重新加入“只在页面隐藏/失焦时才弹窗”的限制；当前行为是窗口在前台时也按设置弹窗
+- 设置页行缩进和“秒”单位样式属于已确认的 UI 约定，修改布局时不要意外破坏
+
+## 修改流程
+
+1. 先读相关文件，确认现有实现，不要直接覆盖。
+2. 只在仓库 `DSH` 里修改源码；不要修改 profile 的 `node_modules` 或安装目录副本。
+3. 保持中英文文档、README 和 CHANGELOG 同步。
+4. 修改后至少执行：
+
+   ```sh
+   node --check lib/index.js
+   node --check lib/client.js
+   pnpm pack
+   ```
+
+5. 检查打包内容，确认 `lib/index.js`、`lib/client.js`、`cordis.patch.yml`、`LICENSE`、`package.json`、`README.md`、`README.zh.md`、`CHANGELOG.md`、`CHANGELOG.zh.md` 等文件按预期进入 tarball。
+6. 不要把 `node_modules`、本地 tarball、临时文件、凭据或 token 提交进仓库。
+
+当前仓库没有自动化测试套件；修改后至少做语法检查、`pnpm pack` 检查和必要的安装/设置页手工验证。
+
+## 版本与发布流程
+
+1. 根据改动决定 SemVer 版本号：
+   - 修复：patch，例如 `1.0.1`
+   - 新功能：minor，例如 `1.1.0`
+   - 破坏性变更：major，例如 `2.0.0`
+2. 更新 `package.json` 的 `version`
+3. 在 `README.md` 和 `README.zh.md` 的更新记录章节最上方增加对应版本说明
+4. 在 `CHANGELOG.md` 和 `CHANGELOG.zh.md` 顶部增加同一版本的说明
+5. 搜索并更新 README 中所有硬编码的旧版本号，例如安装示例、CLI 命令、tarball 路径
+6. 如果兼容的 DSH 版本范围变化，更新 `package.json` 的 `engines.dsh`
+7. 提交并打 tag：
+
+   ```sh
+   git add .
+   git commit -m "Release vX.Y.Z"
+   git tag vX.Y.Z
+   git push origin dsh-plugin-notify-sounds-hao --tags
+   ```
+
+8. 在仓库根目录发布 npm：
+
+   ```sh
+   npm publish
+   ```
+
+9. 可选：在 GitHub Releases 页面用同一个 tag 发布 Release，说明与 changelog 保持一致
+
+注意：
+
+- `package.json` 的版本号必须与 Git tag 一致
+- npm 已发布的版本不能覆盖，必须递增版本号
+- 发布需要 npm 登录凭据，不要将凭据写入仓库
+
+## README / CHANGELOG 维护约定
+
+- README 顶部的 Changelog 徽章跳转到 `#changelog` 章节
+- Changelog 章节标题右侧有英文/中文两个语言按钮，分别打开 `CHANGELOG.md` 和 `CHANGELOG.zh.md`
+- 两个 CHANGELOG 文件顶部互相提供语言切换链接
+- 新增版本时，README 的 Changelog 条目与对应 CHANGELOG 文件的条目内容保持一致
+- 不要在 README 中重新加入原作者 1.9.x 的历史更新记录；如需查看上游历史，通过顶部 fork 说明里的上游仓库链接查看
+
+## 安全与边界
+
+- 不要在仓库里写入 npm token、Git 凭据、账号密码或私钥
+- 不要执行来源不明的脚本或安装不必要的依赖
+- 不要在没有明确要求时更换包名、许可证、设置命名空间或路由路径
+- 涉及设置默认值、配置迁移、删除历史记录、改变弹窗语义等用户可见行为时，先确认需求再修改
+- 修改窗口/通知相关代码时，注意保留现有的错误吞噬和稳健性处理，不要引入未处理异常
+
+## 快速检查清单
+
+发布前逐项确认：
+
+- [ ] `package.json` 版本号已更新
+- [ ] 包名在三处核心位置一致：`package.json`、`cordis.patch.yml`、`lib/client.js` 的 `id`
+- [ ] `lib/index.js` 的 `UPDATE_PACKAGE` 仍指向本包
+- [ ] README 与 CHANGELOG 的中英文版本都已更新
+- [ ] README 中硬编码的安装版本号已更新
+- [ ] `node --check` 通过
+- [ ] `pnpm pack` 成功且 tarball 内容完整
+- [ ] `LICENSE` 与原作者版权声明保留
+- [ ] 没有把真实 token 或凭据提交进去
