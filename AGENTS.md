@@ -100,6 +100,7 @@
   - 正整数表示在对应秒数后由插件调用 `Notification.close()`
 - 当「启用弹窗」关闭时，弹窗显示时间输入框禁用并变灰
 - 弹窗是通过浏览器 `Notification` API 发出的系统通知，不是 DSH 内的自绘弹窗
+- 点击系统通知会调用 `ctx.uiWorkspace.openSession(sessionId)` 打开对应会话，并保留原有宿主唤窗请求；`uiWorkspace` 必须保留在 Client 的 `inject` 和 `package.json` 的 `dsh.client.inject` 中
 - 不要重新加入“只在页面隐藏/失焦时才弹窗”的限制；当前行为是窗口在前台时也按设置弹窗
 - 设置页行缩进和“秒”单位样式属于已确认的 UI 约定，修改布局时不要意外破坏
 
