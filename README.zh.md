@@ -17,7 +17,7 @@
 **安装**：DSH → 左侧栏「插件」→ 添加插件，粘贴下面这行（**带上版本号**，否则发布不满 24 小时的版本会被 pnpm 的 `minimumReleaseAge` 解析回上一版），点「安装」：
 
 ```
-dsh-plugin-task-completion-notifications@1.1.0
+dsh-plugin-task-completion-notifications@1.0.0
 ```
 
 ---
@@ -69,7 +69,7 @@ DSH 的状态提示只有视觉——状态点、侧栏标记。你一切到别�
 2. 在输入框粘贴包名**和版本号**（本插件已发布在 [npm](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications)）：
 
    ```
-   dsh-plugin-task-completion-notifications@1.1.0
+   dsh-plugin-task-completion-notifications@1.0.0
    ```
 
    版本号不要省：pnpm 的 `minimumReleaseAge` 策略会把刚发布不到 24 小时的版本挡在外面，只写包名会解析回上一个版本。想看最新版本号可到 [npm](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications?activeTab=versions) 查。
@@ -95,13 +95,13 @@ DSH 的状态提示只有视觉——状态点、侧栏标记。你一切到别�
 **命令行** —— 对你实际使用的 profile 一条命令：
 
 ```sh
-dsh plugin --profile <你的 profile> add dsh-plugin-task-completion-notifications@1.1.0
+dsh plugin --profile <你的 profile> add dsh-plugin-task-completion-notifications@1.0.0
 ```
 
 **本地 tarball** —— 在包目录运行 `pnpm pack` 生成 `.tgz`，用它**在磁盘上的路径**安装：
 
 ```sh
-dsh plugin --profile <你的 profile> add ./dsh-plugin-task-completion-notifications-1.1.0.tgz
+dsh plugin --profile <你的 profile> add ./dsh-plugin-task-completion-notifications-1.0.0.tgz
 ```
 
 （`dsh plugin add` 把参数原样交给包管理器，所以要给本地文件路径，不能填下载地址。）
@@ -112,7 +112,7 @@ dsh plugin --profile <你的 profile> add ./dsh-plugin-task-completion-notificat
 dsh plugin --profile <你的 profile> add ./dsh-plugin-task-completion-notifications
 ```
 
-**手工编辑** —— 在 profile 的 `package.json` 的 `dependencies` 加 `"dsh-plugin-task-completion-notifications": "1.1.0"`，在 `dsh.profile.bundles` 追加 `"dsh-plugin-task-completion-notifications"`，然后在 profile 目录跑一次包安装（如 `pnpm install`）把依赖装进 `node_modules`。
+**手工编辑** —— 在 profile 的 `package.json` 的 `dependencies` 加 `"dsh-plugin-task-completion-notifications": "1.0.0"`，在 `dsh.profile.bundles` 追加 `"dsh-plugin-task-completion-notifications"`，然后在 profile 目录跑一次包安装（如 `pnpm install`）把依赖装进 `node_modules`。
 
 命令行方式会自动写入 `dsh.profile.bundles` 并装好依赖，无需手工编辑。包内直接带预构建产物、不声明任何生命周期脚本，安装过程不执行构建脚本。安装后**重启 DSH**（日常升级仅客户端改动时，可热更生效）。
 
@@ -151,5 +151,4 @@ dsh plugin --profile <你的 profile> add ./dsh-plugin-task-completion-notificat
 
 ## 📜 更新记录 [![English changelog](https://img.shields.io/badge/English_changelog-6b7280)](CHANGELOG.md) [![中文更新记录](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-6b7280)](CHANGELOG.zh.md)
 
-- **v1.1.0**（2026-12-15）插件包名与仓库更名为 `dsh-plugin-task-completion-notifications`；旧包名 `dsh-plugin-notify-sounds-hao` 已弃用。设置与功能保持不变。
-- **v1.0.0**（2026-12-15）基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版：系统通知默认开启；「仅在离开页面时提示」下新增按模式独立保存的「启用提示音」「启用弹窗」「弹窗显示时间」（0 表示插件不主动关闭通知）；点击系统通知会打开对应会话；并调整了设置页缩进与“秒”单位显示。
+- **v1.0.0**（2026-12-15）首个以 `dsh-plugin-task-completion-notifications` 包名发布的版本（由 `dsh-plugin-notify-sounds-hao` 更名而来）。基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版：系统通知默认开启；「仅在离开页面时提示」下新增按模式独立保存的「启用提示音」「启用弹窗」「弹窗显示时间」（0 表示插件不主动关闭通知）；点击系统通知会打开对应会话；并调整了设置页缩进与“秒”单位显示。

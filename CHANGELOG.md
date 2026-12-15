@@ -2,13 +2,9 @@
 
 [中文](CHANGELOG.zh.md)
 
-## v1.1.0 - 2026-12-15
-
-Package and repository renamed to `dsh-plugin-task-completion-notifications`. The previous `dsh-plugin-notify-sounds-hao` package name is deprecated; existing settings, routes, and behavior are unchanged.
-
 ## v1.0.0 - 2026-12-15
 
-Modified fork of `dsh-plugin-notify-sounds` v1.9.8:
+First release as `dsh-plugin-task-completion-notifications` (renamed from `dsh-plugin-notify-sounds-hao`). Modified fork of `dsh-plugin-notify-sounds` v1.9.8:
 
 - System notifications are on by default.
 - Under "Only when you are away from the page", "Enable sound", "Enable popup", and "Popup display time" are saved independently for the away mode and the always mode.

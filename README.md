@@ -17,7 +17,7 @@ Notifications while you are right there too: when the agent needs a decision or 
 **Install**: DSH → **Plugins** in the left sidebar → Add plugin, paste the line below (keep the version — a release younger than 24 hours is resolved back to the previous one by pnpm's `minimumReleaseAge`) and press **Install**:
 
 ```
-dsh-plugin-task-completion-notifications@1.1.0
+dsh-plugin-task-completion-notifications@1.0.0
 ```
 
 ---
@@ -69,7 +69,7 @@ Everything applies immediately — no restart needed.
 2. Paste the package name **with a version** (this plugin is published on [npm](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications)):
 
    ```
-   dsh-plugin-task-completion-notifications@1.1.0
+   dsh-plugin-task-completion-notifications@1.0.0
    ```
 
    Do not drop the version: pnpm's `minimumReleaseAge` policy keeps a release younger than 24 hours out of automatic resolution, so the bare name resolves to the previous one. The current version is on [npm](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications?activeTab=versions).
@@ -95,13 +95,13 @@ The update row also warns when the running version is not what the profile's loc
 **Command line** — one command against the profile you actually use:
 
 ```sh
-dsh plugin --profile <your profile> add dsh-plugin-task-completion-notifications@1.1.0
+dsh plugin --profile <your profile> add dsh-plugin-task-completion-notifications@1.0.0
 ```
 
 **Local tarball** — in the package directory run `pnpm pack` to create the `.tgz`, then install it by its **path on disk**:
 
 ```sh
-dsh plugin --profile <your profile> add ./dsh-plugin-task-completion-notifications-1.1.0.tgz
+dsh plugin --profile <your profile> add ./dsh-plugin-task-completion-notifications-1.0.0.tgz
 ```
 
 (`dsh plugin add` hands its argument straight to the package manager, so it takes a local file path — a download URL will not work.)
@@ -112,7 +112,7 @@ dsh plugin --profile <your profile> add ./dsh-plugin-task-completion-notificatio
 dsh plugin --profile <your profile> add ./dsh-plugin-task-completion-notifications
 ```
 
-**By hand** — add `"dsh-plugin-task-completion-notifications": "1.1.0"` to `dependencies` in the profile's `package.json`, append `"dsh-plugin-task-completion-notifications"` to `dsh.profile.bundles`, then run a package install (e.g. `pnpm install`) in the profile directory so the dependency lands in `node_modules`.
+**By hand** — add `"dsh-plugin-task-completion-notifications": "1.0.0"` to `dependencies` in the profile's `package.json`, append `"dsh-plugin-task-completion-notifications"` to `dsh.profile.bundles`, then run a package install (e.g. `pnpm install`) in the profile directory so the dependency lands in `node_modules`.
 
 The command line writes `dsh.profile.bundles` and installs the dependency for you. The package ships prebuilt artifacts and declares no lifecycle scripts, so nothing is built at install time. **Restart DSH** after installing (everyday upgrades that touch only the client half hot-reload).
 
@@ -151,5 +151,4 @@ For anyone hacking on the code (exact details live in the source comments):
 
 ## 📜 Changelog [![English changelog](https://img.shields.io/badge/English_changelog-6b7280)](CHANGELOG.md) [![中文更新记录](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-6b7280)](CHANGELOG.zh.md)
 
-- **v1.1.0** (2026-12-15) Package and repository renamed to `dsh-plugin-task-completion-notifications`; the previous `dsh-plugin-notify-sounds-hao` package name is deprecated. Existing settings and features are unchanged.
-- **v1.0.0** (2026-12-15) Modified fork of `dsh-plugin-notify-sounds` v1.9.8: system notifications are on by default; “Only when you are away from the page” now has independently saved “Enable sound”, “Enable popup”, and “Popup display time” settings for each mode (0 means the plugin never closes the notification itself); clicking a system notification also opens the conversation the alert belongs to; settings indentation and the in-field “sec” unit were also adjusted.
+- **v1.0.0** (2026-12-15) First release as `dsh-plugin-task-completion-notifications` (renamed from `dsh-plugin-notify-sounds-hao`). Modified fork of `dsh-plugin-notify-sounds` v1.9.8: system notifications are on by default; “Only when you are away from the page” now has independently saved “Enable sound”, “Enable popup”, and “Popup display time” settings for each mode (0 means the plugin never closes the notification itself); clicking a system notification also opens the conversation the alert belongs to; settings indentation and the in-field “sec” unit were also adjusted.
