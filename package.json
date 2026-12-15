@@ -16,6 +16,7 @@
   },
   "files": [
     "CHANGELOG.md",
+    "CHANGELOG.zh.md",
     "lib/index.js",
     "lib/client.js",
     "cordis.patch.yml",

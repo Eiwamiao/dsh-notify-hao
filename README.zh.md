@@ -153,4 +153,5 @@ dsh plugin --profile <你的 profile> add ./dsh-plugin-notify-sounds-hao
 
 - **v1.0.0**（2026-12-15）基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版：系统通知默认开启；「仅在离开页面时提示」下新增按模式独立保存的「启用提示音」「启用弹窗」「弹窗显示时间」（0 表示插件不主动关闭通知），并调整了设置页缩进与“秒”单位显示。
 
-[![完整更新记录](https://img.shields.io/badge/%E5%AE%8C%E6%95%B4%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-6b7280)](CHANGELOG.md)
+[![English changelog](https://img.shields.io/badge/English_changelog-6b7280)](CHANGELOG.md)
+[![中文更新记录](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-6b7280)](CHANGELOG.zh.md)
