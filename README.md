@@ -7,7 +7,7 @@
 
 English | [中文](README.zh.md)
 
-> This package is a modified fork of [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) (forked from upstream v1.9.8; fork repository: [Eiwamiao/DSH](https://github.com/Eiwamiao/DSH/tree/dsh-plugin-notify-sounds-hao)), originally by BillCx330 and distributed under the MIT License; the original copyright and permission notice is in [LICENSE](LICENSE). Uninstall or disable the original `dsh-plugin-notify-sounds` before installing this fork — do not enable both.
+> This package is a modified fork of [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) (forked from upstream v1.9.8; fork repository: [Eiwamiao/DSH](https://github.com/Eiwamiao/DSH/tree/dsh-plugin-notify-sounds-hao)), originally by **BillCx330** and distributed under the MIT License; the original copyright and permission notice is in [LICENSE](LICENSE). Uninstall or disable the original `dsh-plugin-notify-sounds` before installing this fork — do not enable both.
 
 **A soft chime when the agent is waiting for you — or when it is done.**
 

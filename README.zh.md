@@ -7,7 +7,7 @@
 
 [English](README.md) | 中文
 
-> 本包是 [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) 的修改版（基于上游 v1.9.8；修改版仓库：[Eiwamiao/DSH](https://github.com/Eiwamiao/DSH/tree/dsh-plugin-notify-sounds-hao)），原作者 BillCx330，按 MIT 许可证分发；原版权与许可声明见 [LICENSE](LICENSE)。安装本修改版前请先卸载或停用原版 `dsh-plugin-notify-sounds`，不要同时启用两者。
+> 本包是 [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) 的修改版（基于上游 v1.9.8；修改版仓库：[Eiwamiao/DSH](https://github.com/Eiwamiao/DSH/tree/dsh-plugin-notify-sounds-hao)），原作者 **BillCx330**，按 MIT 许可证分发；原版权与许可声明见 [LICENSE](LICENSE)。安装本修改版前请先卸载或停用原版 `dsh-plugin-notify-sounds`，不要同时启用两者。
 
 **智能体在等你、或干完活时，轻轻响一声。**
 
