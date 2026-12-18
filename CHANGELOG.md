@@ -16,6 +16,7 @@
 - Added a short accent bar to the left of the away-only description.
 - Renamed “Enable popup” to “Enable popup notifications” and removed the explanatory captions from the popup and sound controls (including volume and the three trigger rows).
 - Updated the custom-sound caption and docs to state the actual limits: mp3 / wav / ogg / m4a / flac, up to 3 files, each at most 3MB, 0.15–15 seconds long, and not silent.
+- Moved the “None” option to the top of all three sound menus (Chinese label: “无”) and rewrote the custom-sound caption to “Pick one above after adding. Supports …”.
 
 ## v1.0.0 - 2026-12-15
 
