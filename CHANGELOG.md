@@ -5,6 +5,7 @@
 ## Unreleased
 
 - Renamed the package from `dsh-plugin-task-completion-notifications` to `dsh-notify-hao`; its settings namespace, routes, uploaded-sound directory, CSS identifiers, notification tags, and alert channel/leader keys now use `notify-hao` instead of `notify-sounds`. Old settings are not migrated.
+- Reset the volume-scale migration marker for the new `notify-hao` namespace so a fresh config keeps the default 60% volume instead of immediately halving it to 30%.
 - Renamed the settings entry and page heading from “Sounds” / “Notification sounds” to “Notifications” (Chinese: “通知”).
 - The three Preview buttons for approval, question, and completion alerts stay aligned regardless of the selected sound's name length.
 - Removed the in-page master switches (“Enable notifications” and “System notifications”): disabling the plugin in DSH is the all-off action, while sounds, popups, title marks, and repeat reminders each keep their own switch.
