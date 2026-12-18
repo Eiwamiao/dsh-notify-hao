@@ -8,6 +8,7 @@
 - The three Preview buttons for approval, question, and completion alerts stay aligned regardless of the selected sound's name length.
 - Updated the master switch copy to “Enable notifications” and “Turn off to stop all notifications”.
 - Merged the separate System notifications switch into Enable notifications: turning the master switch on requests notification permission, and OS popups are gated by the master switch plus the current mode's Enable popup. Legacy `systemNotify: false` preferences migrate to both mode popup switches off.
+- Enlarged the Notifications page heading and rewrote its introduction.
 
 ## v1.0.0 - 2026-12-15
 
