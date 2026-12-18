@@ -39,7 +39,7 @@
   - 中文、英文说明文档；`README.md` 为默认中文，英文版为 `README.en.md`
   - 两份内容保持同步
 - `CHANGELOG.md` / `CHANGELOG.zh.md`
-  - 英文、中文完整更新记录
+  - 英文、中文完整更新日志
   - 两份内容保持同步
 - `LICENSE`
   - MIT 许可证，保留原作者的版权和许可声明
@@ -145,7 +145,7 @@
    - 如果用户明确说明，可以直接将版本跳到指定版本，例如 `1.1.0` 或 `2.0.0`
    - 已发布版本不能覆盖；当前版本以 `package.json` 为准
 2. 更新 `package.json` 的 `version`
-3. 在 `README.md`（中文）和 `README.en.md`（英文）的更新记录章节最上方增加对应版本说明
+3. 在 `README.md`（中文）和 `README.en.md`（英文）的更新日志章节最上方增加对应版本说明
 4. 在 `CHANGELOG.md` 和 `CHANGELOG.zh.md` 顶部增加同一版本的说明
 5. 搜索并更新 README 中所有硬编码的旧版本号，例如安装示例、CLI 命令、tarball 路径
 6. 如果兼容的 DSH 版本范围变化，更新 `package.json` 的 `engines.dsh`
@@ -178,7 +178,7 @@
 - Changelog 章节标题右侧有英文/中文两个语言按钮，分别打开 `CHANGELOG.md` 和 `CHANGELOG.zh.md`
 - 两个 CHANGELOG 文件顶部互相提供语言切换链接
 - 新增版本时，README 的 Changelog 条目与对应 CHANGELOG 文件的条目内容保持一致
-- 不要在 README 中重新加入原作者 1.9.x 的历史更新记录；如需查看上游历史，通过顶部 fork 说明里的上游仓库链接查看
+- 不要在 README 中重新加入原作者 1.9.x 的历史更新日志；如需查看上游历史，通过顶部 fork 说明里的上游仓库链接查看
 
 ## 安全与边界
 
