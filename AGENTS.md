@@ -176,6 +176,7 @@
 
 - README 顶部第一项为 `assets/notify-settings-screen-shot.png` 设置页截图；标题 `dsh-notify-hao`、顶部徽章与语言切换行居中
 - README 顶部的 Changelog 徽章跳转到 `#changelog` 章节
+- README 的更新日志章节只保留最新一版；标题使用「更新日志（最新）」/「Changelog (Latest)」，右侧「查看全部更新日志」/「View full changelog」徽章链接到完整的 `CHANGELOG.zh.md` / `CHANGELOG.md`
 - 两个 CHANGELOG 文件顶部互相提供语言切换链接
 - 新增版本时，README 的 Changelog 条目与对应 CHANGELOG 文件的条目内容保持一致
 - 不要在 README 中重新加入原作者 1.9.x 的历史更新日志；如需查看上游历史，通过顶部 fork 说明里的上游仓库链接查看
