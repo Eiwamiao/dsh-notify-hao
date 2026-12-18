@@ -163,6 +163,8 @@ For anyone hacking on the code (exact details live in the source comments):
 
 <a id="modification-source"></a>
 
+## Modification source
+
 > This package is a modified fork of [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) (forked from upstream v1.9.8; fork repository: [Eiwamiao/dsh-notify-hao](https://github.com/Eiwamiao/dsh-notify-hao)), originally by **`BillCx330`** and distributed under the MIT License; the original copyright and permission notice is in [LICENSE](LICENSE). Uninstall or disable the original `dsh-plugin-notify-sounds` before installing this fork — do not enable both.
 
 > **Renamed:** this package was previously published as `dsh-plugin-task-completion-notifications`. Uninstall the old package before installing `dsh-notify-hao`; do not enable both.
