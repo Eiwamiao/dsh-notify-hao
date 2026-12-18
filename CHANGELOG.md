@@ -10,8 +10,9 @@
 - Opening a mode's “Enable popup” now requests OS-notification permission and shows the permission status under that row; a denied or unavailable permission only affects popups.
 - Legacy `enabled: false` preferences migrate to both modes' sound and popup switches off plus titleFlash and renotify off; `systemNotify: false` migrates to both popup switches off. Until migration succeeds, the legacy value remains a runtime opt-out.
 - Enlarged the Notifications page heading and removed the intro paragraph below it.
-- Grouped the Notifications settings into four thin-bordered sections — “Only when you are away from the page”, “Popups”, “Sounds”, and “Other” — using DSH's settings-card styling.
+- Grouped the Notifications settings into four sections — “Only when you are away from the page”, “Popups”, “Sounds”, and “Other” — using DSH's settings-card styling for Popups, Sounds, and Other; the away-only section is unboxed.
 - Removed the leftover indentation from the popup and sound-mode switches so every row in a card aligns on the left.
+- The away-only description now uses the primary text color across two lines, spelling out that popup enablement, popup display time, and sound enablement are saved independently for the off/on states.
 
 ## v1.0.0 - 2026-12-15
 
