@@ -174,7 +174,7 @@
 
 ## README / CHANGELOG 维护约定
 
-- README 顶部第一项为 `assets/notifications-settings.png` 设置页截图；标题 `dsh-notify-hao`、顶部徽章与语言切换行居中
+- README 顶部第一项为 `assets/notify-settings-screen-shot.png` 设置页截图；标题 `dsh-notify-hao`、顶部徽章与语言切换行居中
 - README 顶部的 Changelog 徽章跳转到 `#changelog` 章节
 - Changelog 章节标题右侧有英文/中文两个语言按钮，分别打开 `CHANGELOG.md` 和 `CHANGELOG.zh.md`
 - 两个 CHANGELOG 文件顶部互相提供语言切换链接

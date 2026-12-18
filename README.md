@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/notifications-settings.png" alt="DSH 通知设置界面" width="720">
+  <img src="assets/notify-settings-screen-shot.png" alt="DSH 通知设置界面" width="720">
 </p>
 
 <h1 align="center">dsh-notify-hao</h1>
