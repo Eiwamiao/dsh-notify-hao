@@ -82,7 +82,8 @@
 
 本修改版在 v1.9.8 基础上新增/调整了以下行为，维护时不要破坏：
 
-- 系统通知主开关 `systemNotify` 默认开启
+- 设置页不显示独立的「系统通知」开关；顶层 `enabled`（「启用通知」）是唯一总开关，并负责在打开时申请系统通知权限
+- `systemNotify` 仅作为旧配置的迁移兼容字段保留：旧值 `false` 会迁移为 `alwaysPopup` 与 `awayPopup` 都关闭，随后复位为 `true`；不要重新把它显示为设置行
 - `onlyWhenHidden` 默认关闭
 - 设置页在「仅在离开页面时提示」下有模式独立设置：`awaySound`、`awayPopup`、`awayPopupSeconds` 与 `alwaysSound`、`alwaysPopup`、`alwaysPopupSeconds`
 - 默认值：
@@ -94,7 +95,7 @@
 
 - 两种模式的设置各自保存，切换 `onlyWhenHidden` 只切换当前显示的那套，不会覆盖另一套
 - 声音开关控制当前模式是否播放提示音
-- 弹窗必须同时满足：`systemNotify === true` 且当前模式的弹窗开关开启
+- 弹窗必须同时满足：总开关 `enabled !== false`、当前模式的弹窗开关开启，且系统通知权限已授权（权限检查在 `showSystemNotification` 中进行）；权限被拒绝或被撤销时不得关闭总开关，声音与标题提醒继续工作
 - 弹窗显示时间只接受 `0` 或正整数：
   - `0` 表示插件不主动关闭系统通知
   - 正整数表示在对应秒数后由插件调用 `Notification.close()`
