@@ -1,14 +1,16 @@
-# dsh-plugin-task-completion-notifications
+# dsh-notify-hao
 
 [![DeepSeek Harness plugin](https://img.shields.io/badge/dsh-plugin-8b5cf6.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![npm version](https://img.shields.io/npm/v/dsh-plugin-task-completion-notifications.svg)](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications)
-[![npm downloads](https://img.shields.io/npm/dm/dsh-plugin-task-completion-notifications.svg)](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications)
+[![npm version](https://img.shields.io/npm/v/dsh-notify-hao.svg)](https://www.npmjs.com/package/dsh-notify-hao)
+[![npm downloads](https://img.shields.io/npm/dm/dsh-notify-hao.svg)](https://www.npmjs.com/package/dsh-notify-hao)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Changelog](https://img.shields.io/badge/Changelog-6b7280)](#changelog)
 
 [English](README.md) | 中文
 
 > 本包是 [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) 的修改版（基于上游 v1.9.8；修改版仓库：[Eiwamiao/dsh-plugin-task-completion-notifications](https://github.com/Eiwamiao/dsh-plugin-task-completion-notifications)），原作者 **`BillCx330`**，按 MIT 许可证分发；原版权与许可声明见 [LICENSE](LICENSE)。安装本修改版前请先卸载或停用原版 `dsh-plugin-notify-sounds`，不要同时启用两者。
+
+> **改名说明**：本包此前名为 `dsh-plugin-task-completion-notifications`。安装 `dsh-notify-hao` 前请先卸载旧包，不要同时启用两者。
 
 **智能体在等你、或干完活时，轻轻响一声。**
 
@@ -17,7 +19,7 @@
 **安装**：DSH → 左侧栏「插件」→ 添加插件，粘贴下面这行（**带上版本号**，否则发布不满 24 小时的版本会被 pnpm 的 `minimumReleaseAge` 解析回上一版），点「安装」：
 
 ```
-dsh-plugin-task-completion-notifications@1.0.0
+dsh-notify-hao@1.0.0
 ```
 
 ---
@@ -66,13 +68,13 @@ DSH 的状态提示只有视觉——状态点、侧栏标记。你一切到别�
 ### 🖱️ 最简单：在 DSH 里点两下（推荐）
 
 1. 打开 DSH → **左侧栏「插件」**，点**添加插件**；
-2. 在输入框粘贴包名**和版本号**（本插件已发布在 [npm](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications)）：
+2. 在输入框粘贴包名**和版本号**（本插件已发布在 [npm](https://www.npmjs.com/package/dsh-notify-hao)）：
 
    ```
-   dsh-plugin-task-completion-notifications@1.0.0
+   dsh-notify-hao@1.0.0
    ```
 
-   版本号不要省：pnpm 的 `minimumReleaseAge` 策略会把刚发布不到 24 小时的版本挡在外面，只写包名会解析回上一个版本。想看最新版本号可到 [npm](https://www.npmjs.com/package/dsh-plugin-task-completion-notifications?activeTab=versions) 查。
+   版本号不要省：pnpm 的 `minimumReleaseAge` 策略会把刚发布不到 24 小时的版本挡在外面，只写包名会解析回上一个版本。想看最新版本号可到 [npm](https://www.npmjs.com/package/dsh-notify-hao?activeTab=versions) 查。
    （本地目录路径也可以安装，但那样不带版本锁定）
 3. 点**安装**，装完**重启 DSH** 一次。
 
@@ -83,10 +85,10 @@ DSH 的状态提示只有视觉——状态点、侧栏标记。你一切到别�
 **升级由包管理器安装**，这样 profile 的 lockfile 会跟着一起更新——DSH 插件无法自己持久地更新自己（管理器拒绝已声明的包，而它的「先移除再安装」会先卸载掉正要完成安装的代码）。所以插件只负责**检查**，并告诉你从哪里装：
 
 - **0.2.2 及以上**：**左侧栏「插件」** → 本插件那一行会显示版本状态，直接点更新（不用再卸载重装）。
-- **0.2.1 及更早**：**左侧栏「插件」** → 在「已安装插件」里卸载本插件 → **添加插件** → 粘贴 `dsh-plugin-task-completion-notifications@<版本>` → 安装 → 重启 DSH。（务必带版本号：pnpm 的 `minimumReleaseAge` 会让刚发布不到 24 小时的版本不参与自动解析，只写包名会装回上一个版本。）
+- **0.2.1 及更早**：**左侧栏「插件」** → 在「已安装插件」里卸载本插件 → **添加插件** → 粘贴 `dsh-notify-hao@<版本>` → 安装 → 重启 DSH。（务必带版本号：pnpm 的 `minimumReleaseAge` 会让刚发布不到 24 小时的版本不参与自动解析，只写包名会装回上一个版本。）
 
-卸载不会丢东西：偏好和自定义音频都存在 profile 里（`cordis.patch.yml` 与 `notify-sounds/sounds/`），重装后自动恢复——包括升级到 1.9.0 时由旧版内嵌音频自动迁移过来的那份。
-- **`web` profile**：`dsh plugin --profile <你的 profile> add dsh-plugin-task-completion-notifications@<版本>`。
+卸载不会丢东西：偏好和自定义音频都存在 profile 里（`cordis.patch.yml` 与 `notify-hao/sounds/`），重装后自动恢复——包括升级到 1.9.0 时由旧版内嵌音频自动迁移过来的那份。
+- **`web` profile**：`dsh plugin --profile <你的 profile> add dsh-notify-hao@<版本>`。
 
 更新行还会提示「当前版本与 lockfile 记录不一致」——那是 1.8.0 之前的自更新留下的状态，按上面方式重装一次即可永久修好。
 
@@ -95,13 +97,13 @@ DSH 的状态提示只有视觉——状态点、侧栏标记。你一切到别�
 **命令行** —— 对你实际使用的 profile 一条命令：
 
 ```sh
-dsh plugin --profile <你的 profile> add dsh-plugin-task-completion-notifications@1.0.0
+dsh plugin --profile <你的 profile> add dsh-notify-hao@1.0.0
 ```
 
 **本地 tarball** —— 在包目录运行 `pnpm pack` 生成 `.tgz`，用它**在磁盘上的路径**安装：
 
 ```sh
-dsh plugin --profile <你的 profile> add ./dsh-plugin-task-completion-notifications-1.0.0.tgz
+dsh plugin --profile <你的 profile> add ./dsh-notify-hao-1.0.0.tgz
 ```
 
 （`dsh plugin add` 把参数原样交给包管理器，所以要给本地文件路径，不能填下载地址。）
@@ -109,16 +111,16 @@ dsh plugin --profile <你的 profile> add ./dsh-plugin-task-completion-notificat
 **本地目录** —— 开发或试用未发布的改动：
 
 ```sh
-dsh plugin --profile <你的 profile> add ./dsh-plugin-task-completion-notifications
+dsh plugin --profile <你的 profile> add ./dsh-notify-hao
 ```
 
-**手工编辑** —— 在 profile 的 `package.json` 的 `dependencies` 加 `"dsh-plugin-task-completion-notifications": "1.0.0"`，在 `dsh.profile.bundles` 追加 `"dsh-plugin-task-completion-notifications"`，然后在 profile 目录跑一次包安装（如 `pnpm install`）把依赖装进 `node_modules`。
+**手工编辑** —— 在 profile 的 `package.json` 的 `dependencies` 加 `"dsh-notify-hao": "1.0.0"`，在 `dsh.profile.bundles` 追加 `"dsh-notify-hao"`，然后在 profile 目录跑一次包安装（如 `pnpm install`）把依赖装进 `node_modules`。
 
 命令行方式会自动写入 `dsh.profile.bundles` 并装好依赖，无需手工编辑。包内直接带预构建产物、不声明任何生命周期脚本，安装过程不执行构建脚本。安装后**重启 DSH**（日常升级仅客户端改动时，可热更生效）。
 
 ## ⚠️ 已知边界
 
-- **自定义音频存在哪**：音频按内容哈希存成 `profiles/<profile>/notify-sounds/sounds/<sha256>.<ext>`，配置里只留文件名。**备份或换机要拷整个 profile 目录**——只拷 `cordis.patch.yml` 不会带上音频。卸载插件后最多留下最后一个文件（几百 KB）。
+- **自定义音频存在哪**：音频按内容哈希存成 `profiles/<profile>/notify-hao/sounds/<sha256>.<ext>`，配置里只留文件名。**备份或换机要拷整个 profile 目录**——只拷 `cordis.patch.yml` 不会带上音频。卸载插件后最多留下最后一个文件（几百 KB）。
 - **手改配置**：偏好写在 profile 的 `cordis.patch.yml`，值必须符合 schema（音量 0–100、音效为预设之一、时间 `HH:MM`）；写错会让插件不加载，改回即可。设置界面只会写入合法值。
 - **升级由包管理器安装，不再由插件自己完成**：1.8.0 移除了自安装器（原地写文件从不会更新 profile 的 lockfile，于是下一次插件安装会静默把旧版本装回来）。更新行仍会同时检查 npm 官方源与国内镜像、报告新版，然后按版本给最短路径：**0.2.2 及以上在左侧栏「插件」里点「更新」就地完成**；0.2.1 及更早需要卸载重装；web profile 用 `dsh plugin add`。
 - **1.7.0 及更早版本**可以通过它们自带的自更新到达 1.8.0（1.8.0 保持同样的七个文件名），但这次到达不会被 pnpm 登记：按上面的方式用包管理器重装一次，此后所有升级都会留下。1.6.9 及更早无法安装「新增了文件」的版本——固定白名单会安全拒绝；同样的一次性重装即可解决。
@@ -139,7 +141,7 @@ dsh plugin --profile <你的 profile> add ./dsh-plugin-task-completion-notificat
 
 - **触发不碰事件瀑布**：审批/提问的请求是 waterfall 事件，UI 应答后晚注册的监听器收不到。本插件改读 `uiSession.sessionStatus`（DSH 自己聚合的 pending/running 事实，与侧栏状态点同源），纯观察、零侵入。
 - **重复提醒的节拍**：15 秒粒度检查未处理决策；**看过即除名**（决策出现时你正在窗口、或之后回到窗口，都算看过），切走不重新武装；新问题替换旧问题会重置计时。免打扰期间的提醒直接作废，不会顺延到时段结束补发。
-- **通知点击回到窗口并打开对话**：渲染进程唤不起 OS 窗口，点击时 POST 到宿主半边的 `/notify-sounds/focus`（带 connection 围栏），由宿主唤起；同一个点击还会调用 Client 的 `uiWorkspace.openSession(sessionId)`，直接切到该提醒所属的会话。Windows 用 DSH 自带的 `koffi` 直接调 `user32.dll`（不引新依赖、只操作窗口、不启动 PowerShell——那会触发杀软主动防御并归因到 DSH）；桌面端/浏览器端按 `Origin` 头自动区分，浏览器端不误唤桌面窗口。
+- **通知点击回到窗口并打开对话**：渲染进程唤不起 OS 窗口，点击时 POST 到宿主半边的 `/notify-hao/focus`（带 connection 围栏），由宿主唤起；同一个点击还会调用 Client 的 `uiWorkspace.openSession(sessionId)`，直接切到该提醒所属的会话。Windows 用 DSH 自带的 `koffi` 直接调 `user32.dll`（不引新依赖、只操作窗口、不启动 PowerShell——那会触发杀软主动防御并归因到 DSH）；桌面端/浏览器端按 `Origin` 头自动区分，浏览器端不误唤桌面窗口。
 - **通知折叠**：不把 `tag` 交给平台（平台替换旧通知时会吞掉指向它的点击），由插件自己关旧发新，并持有每一代通知对象的引用，避免点击回调被回收成死按钮。
 - **标题标记**：只做前缀加/删，与 DSH 自身的标题管理互不干扰；前缀按实际写入的文字记录，语言切换不叠加、不残留。「已完成」是未读消息——离开期间发生的完成才标记，回到页面即清除——不是常驻的「空闲」状态，看过的完成不会在每次切走时重新出现。macOS 桌面端按系统风格不画标题栏文字，同一份标记改由「窗口」菜单、Mission Control 和 Dock 窗口列表读出（见「已知边界」），所以那里的开关照常可用，只是行内文案说明去哪儿看。
 - **免打扰即遗忘**：静音时段内发生的决策与完成不记账——不响、不通知、不打标题标记，时段结束也不补发；本该在时段内发出的重复提醒直接作废。
@@ -152,4 +154,5 @@ dsh plugin --profile <你的 profile> add ./dsh-plugin-task-completion-notificat
 ## 📜 更新记录 [![English changelog](https://img.shields.io/badge/English_changelog-6b7280)](CHANGELOG.md) [![中文更新记录](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-6b7280)](CHANGELOG.zh.md)
 
 - **未发布**：设置页入口与标题由「提示音」改为「通知」；审批、提问、完成三项提醒的「试听」按钮保持对齐，不再随所选音效名称长度错位；放大「通知」页面标题并移除标题下的简介文字；设置项分成四个区域（「仅在离开页面时提示」「弹窗」「提示音」「其它」），其中「弹窗」「提示音」「其它」是带细边框的卡片，「仅在离开页面时提示」不加边框；该区域说明使用正文色并分两行，明确弹窗是否启用、弹窗显示时间、提示音是否启用按关闭/开启分别独立保存，并在左侧带一条短的主题色装饰竖线；各行统一左对齐；移除「启用通知」「系统通知」两个页面内总开关——整体停用改由 DSH 插件页负责，打开当前模式的「启用弹窗通知」时申请系统通知权限并显示权限状态；旧配置中的 `enabled: false` 会迁移为各提醒渠道全部关闭，`systemNotify: false` 会迁移为两套模式的弹窗都关闭；「启用弹窗通知」和提示音相关控件不再显示说明小字（权限状态提示保留）；自定义音效说明与文档已写明实际限制：支持 mp3 / wav / ogg / m4a / flac，最多 3 个，每个不超过 3MB、时长 0.15–15 秒且不能静音；三个选音下拉最上方均为「无」，自定义音效说明改为「添加后即可在上面选用。……」。
+- **未发布**：包名由 `dsh-plugin-task-completion-notifications` 改为 `dsh-notify-hao`；设置命名空间、路由、自定义音频存储目录、CSS 标识、通知标签以及多窗口通信键由 `notify-sounds` 统一改为 `notify-hao`。旧设置不迁移。
 - **v1.0.0**（2026-12-15）首个以 `dsh-plugin-task-completion-notifications` 包名发布的版本（由 `dsh-plugin-notify-sounds-hao` 更名而来）。基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版：系统通知默认开启；「仅在离开页面时提示」下新增按模式独立保存的「启用提示音」「启用弹窗」「弹窗显示时间」（0 表示插件不主动关闭通知）；点击系统通知会打开对应会话；并调整了设置页缩进与“秒”单位显示。
