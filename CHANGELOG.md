@@ -2,7 +2,7 @@
 
 [中文](CHANGELOG.zh.md)
 
-## Unreleased
+## v1.1.0 - 2026-12-18
 
 - Renamed the package from `dsh-plugin-task-completion-notifications` to `dsh-notify-hao`; its settings namespace, routes, uploaded-sound directory, CSS identifiers, notification tags, and alert channel/leader keys now use `notify-hao` instead of `notify-sounds`. Old settings are not migrated.
 - Reset the volume-scale migration marker for the new `notify-hao` namespace so a fresh config keeps the default 60% volume instead of immediately halving it to 30%.

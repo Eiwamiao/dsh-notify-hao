@@ -2,7 +2,7 @@
 
 [English](CHANGELOG.md)
 
-## 未发布
+## v1.1.0 - 2026-12-18
 
 - 包名由 `dsh-plugin-task-completion-notifications` 改为 `dsh-notify-hao`；设置命名空间、路由、自定义音频存储目录、CSS 标识、通知标签以及多窗口通信键由 `notify-sounds` 统一改为 `notify-hao`。旧设置不迁移。
 - 新的 `notify-hao` 命名空间不再沿用旧音量缩放迁移标记，避免新配置把默认音量 60% 立即减半成 30%。

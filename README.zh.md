@@ -19,7 +19,7 @@
 **安装**：DSH → 左侧栏「插件」→ 添加插件，粘贴下面这行（**带上版本号**，否则发布不满 24 小时的版本会被 pnpm 的 `minimumReleaseAge` 解析回上一版），点「安装」：
 
 ```
-dsh-notify-hao@1.0.0
+dsh-notify-hao@1.1.0
 ```
 
 ---
@@ -71,7 +71,7 @@ DSH 的状态提示只有视觉——状态点、侧栏标记。你一切到别�
 2. 在输入框粘贴包名**和版本号**（本插件已发布在 [npm](https://www.npmjs.com/package/dsh-notify-hao)）：
 
    ```
-   dsh-notify-hao@1.0.0
+   dsh-notify-hao@1.1.0
    ```
 
    版本号不要省：pnpm 的 `minimumReleaseAge` 策略会把刚发布不到 24 小时的版本挡在外面，只写包名会解析回上一个版本。想看最新版本号可到 [npm](https://www.npmjs.com/package/dsh-notify-hao?activeTab=versions) 查。
@@ -97,13 +97,13 @@ DSH 的状态提示只有视觉——状态点、侧栏标记。你一切到别�
 **命令行** —— 对你实际使用的 profile 一条命令：
 
 ```sh
-dsh plugin --profile <你的 profile> add dsh-notify-hao@1.0.0
+dsh plugin --profile <你的 profile> add dsh-notify-hao@1.1.0
 ```
 
 **本地 tarball** —— 在包目录运行 `pnpm pack` 生成 `.tgz`，用它**在磁盘上的路径**安装：
 
 ```sh
-dsh plugin --profile <你的 profile> add ./dsh-notify-hao-1.0.0.tgz
+dsh plugin --profile <你的 profile> add ./dsh-notify-hao-1.1.0.tgz
 ```
 
 （`dsh plugin add` 把参数原样交给包管理器，所以要给本地文件路径，不能填下载地址。）
@@ -114,7 +114,7 @@ dsh plugin --profile <你的 profile> add ./dsh-notify-hao-1.0.0.tgz
 dsh plugin --profile <你的 profile> add ./dsh-notify-hao
 ```
 
-**手工编辑** —— 在 profile 的 `package.json` 的 `dependencies` 加 `"dsh-notify-hao": "1.0.0"`，在 `dsh.profile.bundles` 追加 `"dsh-notify-hao"`，然后在 profile 目录跑一次包安装（如 `pnpm install`）把依赖装进 `node_modules`。
+**手工编辑** —— 在 profile 的 `package.json` 的 `dependencies` 加 `"dsh-notify-hao": "1.1.0"`，在 `dsh.profile.bundles` 追加 `"dsh-notify-hao"`，然后在 profile 目录跑一次包安装（如 `pnpm install`）把依赖装进 `node_modules`。
 
 命令行方式会自动写入 `dsh.profile.bundles` 并装好依赖，无需手工编辑。包内直接带预构建产物、不声明任何生命周期脚本，安装过程不执行构建脚本。安装后**重启 DSH**（日常升级仅客户端改动时，可热更生效）。
 
@@ -153,7 +153,5 @@ dsh plugin --profile <你的 profile> add ./dsh-notify-hao
 
 ## 📜 更新记录 [![English changelog](https://img.shields.io/badge/English_changelog-6b7280)](CHANGELOG.md) [![中文更新记录](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-6b7280)](CHANGELOG.zh.md)
 
-- **未发布**：设置页入口与标题由「提示音」改为「通知」；审批、提问、完成三项提醒的「试听」按钮保持对齐，不再随所选音效名称长度错位；放大「通知」页面标题并移除标题下的简介文字；设置项分成四个区域（「仅在离开页面时提示」「弹窗」「提示音」「其它」），其中「弹窗」「提示音」「其它」是带细边框的卡片，「仅在离开页面时提示」不加边框；该区域说明使用正文色并分两行，明确弹窗是否启用、弹窗显示时间、提示音是否启用按关闭/开启分别独立保存，并在左侧带一条短的主题色装饰竖线；各行统一左对齐；移除「启用通知」「系统通知」两个页面内总开关——整体停用改由 DSH 插件页负责，打开当前模式的「启用弹窗通知」时申请系统通知权限并显示权限状态；旧配置中的 `enabled: false` 会迁移为各提醒渠道全部关闭，`systemNotify: false` 会迁移为两套模式的弹窗都关闭；「启用弹窗通知」和提示音相关控件不再显示说明小字（权限状态提示保留）；自定义音效说明与文档已写明实际限制：支持 mp3 / wav / ogg / m4a / flac，最多 3 个，每个不超过 3MB、时长 0.15–15 秒且不能静音；三个选音下拉最上方均为「无」，自定义音效说明改为「添加后即可在上面选用。……」。
-- **未发布**：包名由 `dsh-plugin-task-completion-notifications` 改为 `dsh-notify-hao`；设置命名空间、路由、自定义音频存储目录、CSS 标识、通知标签以及多窗口通信键由 `notify-sounds` 统一改为 `notify-hao`。旧设置不迁移。
-- **未发布**：新的 `notify-hao` 命名空间不再沿用旧音量缩放迁移标记，避免新配置把默认音量 60% 立即减半成 30%。
+- **v1.1.0**（2026-12-18）：设置页入口与标题由「提示音」改为「通知」；审批、提问、完成三项提醒的「试听」按钮保持对齐，不再随所选音效名称长度错位；放大「通知」页面标题并移除标题下的简介文字；设置项分成四个区域（「仅在离开页面时提示」「弹窗」「提示音」「其它」），其中「弹窗」「提示音」「其它」是带细边框的卡片，「仅在离开页面时提示」不加边框；该区域说明使用正文色并分两行，明确弹窗是否启用、弹窗显示时间、提示音是否启用按关闭/开启分别独立保存，并在左侧带一条短的主题色装饰竖线；各行统一左对齐；移除「启用通知」「系统通知」两个页面内总开关——整体停用改由 DSH 插件页负责，打开当前模式的「启用弹窗通知」时申请系统通知权限并显示权限状态；旧配置中的 `enabled: false` 会迁移为各提醒渠道全部关闭，`systemNotify: false` 会迁移为两套模式的弹窗都关闭；「启用弹窗通知」和提示音相关控件不再显示说明小字（权限状态提示保留）；自定义音效说明与文档已写明实际限制：支持 mp3 / wav / ogg / m4a / flac，最多 3 个，每个不超过 3MB、时长 0.15–15 秒且不能静音；三个选音下拉最上方均为「无」，自定义音效说明改为「添加后即可在上面选用。……」。包名由 `dsh-plugin-task-completion-notifications` 改为 `dsh-notify-hao`；设置命名空间、路由、自定义音频存储目录、CSS 标识、通知标签以及多窗口通信键由 `notify-sounds` 统一改为 `notify-hao`。旧设置不迁移。新的 `notify-hao` 命名空间不再沿用旧音量缩放迁移标记，避免新配置把默认音量 60% 立即减半成 30%。
 - **v1.0.0**（2026-12-15）首个以 `dsh-plugin-task-completion-notifications` 包名发布的版本（由 `dsh-plugin-notify-sounds-hao` 更名而来）。基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版：系统通知默认开启；「仅在离开页面时提示」下新增按模式独立保存的「启用提示音」「启用弹窗」「弹窗显示时间」（0 表示插件不主动关闭通知）；点击系统通知会打开对应会话；并调整了设置页缩进与“秒”单位显示。
