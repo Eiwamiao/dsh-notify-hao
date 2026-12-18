@@ -1,12 +1,18 @@
-# dsh-notify-hao
+<p align="center">
+  <img src="assets/notifications-settings.png" alt="DSH Notifications settings page" width="720">
+</p>
 
-[![DeepSeek Harness plugin](https://img.shields.io/badge/dsh-plugin-8b5cf6.svg)](https://github.com/deepseek-ai/deepseek-harness)
-[![npm version](https://img.shields.io/npm/v/dsh-notify-hao.svg)](https://www.npmjs.com/package/dsh-notify-hao)
-[![npm downloads](https://img.shields.io/npm/dm/dsh-notify-hao.svg)](https://www.npmjs.com/package/dsh-notify-hao)
-[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Changelog](https://img.shields.io/badge/Changelog-6b7280)](#changelog)
+<h1 align="center">dsh-notify-hao</h1>
 
-English | [中文](README.md)
+<p align="center">
+  <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/dsh-plugin-8b5cf6.svg" alt="DeepSeek Harness plugin"></a>
+  <a href="https://www.npmjs.com/package/dsh-notify-hao"><img src="https://img.shields.io/npm/v/dsh-notify-hao.svg" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/dsh-notify-hao"><img src="https://img.shields.io/npm/dm/dsh-notify-hao.svg" alt="npm downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="license: MIT"></a>
+  <a href="#changelog"><img src="https://img.shields.io/badge/Changelog-6b7280" alt="Changelog"></a>
+</p>
+
+<p align="center">English | <a href="README.md">中文</a></p>
 
 > This package is a modified fork of [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) (forked from upstream v1.9.8; fork repository: [Eiwamiao/dsh-notify-hao](https://github.com/Eiwamiao/dsh-notify-hao)), originally by **`BillCx330`** and distributed under the MIT License; the original copyright and permission notice is in [LICENSE](LICENSE). Uninstall or disable the original `dsh-plugin-notify-sounds` before installing this fork — do not enable both.
 

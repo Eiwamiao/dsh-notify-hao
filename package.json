@@ -20,7 +20,8 @@
     "lib/index.js",
     "lib/client.js",
     "cordis.patch.yml",
-    "README.en.md"
+    "README.en.md",
+    "assets"
   ],
   "license": "MIT",
   "repository": {
