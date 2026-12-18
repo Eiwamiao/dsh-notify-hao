@@ -6,8 +6,9 @@
 
 - Renamed the settings entry and page heading from “Sounds” / “Notification sounds” to “Notifications” (Chinese: “通知”).
 - The three Preview buttons for approval, question, and completion alerts stay aligned regardless of the selected sound's name length.
-- Updated the master switch copy to “Enable notifications” and “Turn off to stop all notifications”.
-- Merged the separate System notifications switch into Enable notifications: turning the master switch on requests notification permission, and OS popups are gated by the master switch plus the current mode's Enable popup. Legacy `systemNotify: false` preferences migrate to both mode popup switches off.
+- Removed the in-page master switches (“Enable notifications” and “System notifications”): disabling the plugin in DSH is the all-off action, while sounds, popups, title marks, and repeat reminders each keep their own switch.
+- Opening a mode's “Enable popup” now requests OS-notification permission and shows the permission status under that row; a denied or unavailable permission only affects popups.
+- Legacy `enabled: false` preferences migrate to both modes' sound and popup switches off plus titleFlash and renotify off; `systemNotify: false` migrates to both popup switches off. Until migration succeeds, the legacy value remains a runtime opt-out.
 - Enlarged the Notifications page heading and rewrote its introduction.
 
 ## v1.0.0 - 2026-12-15
