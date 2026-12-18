@@ -18,11 +18,13 @@
 
 <p align="center">English | <a href="README.md">中文</a></p>
 
-**A soft chime when the agent is waiting for you — or when it is done.**
+**System notifications in DSH, just like Codex and Grok!**
 
-Notifications while you are right there too: when the agent needs a decision or finishes, you get a chime and an OS notification (**click it to jump back and open that conversation**). Walk away from the window and a "Waiting for you" / "Finished" mark still appears on the window title — the taskbar on Windows, the Window menu, Mission Control and the Dock's window list on macOS. Once you have seen it, the plugin goes quiet — it will not nag you like an alarm clock.
+When a decision is needed or a task completes, your DSH lets you know through a chime and a pop-up (the chime's sound, how long the pop-up stays — all yours to decide!). It also reaches you while you are working elsewhere; click the pop-up in the bottom-right corner to jump straight back to the conversation.
 
-**Install**: DSH → **Plugins** in the left sidebar → Add plugin, paste the line below (keep the version — a release younger than 24 hours is resolved back to the previous one by pnpm's `minimumReleaseAge`) and press **Install**:
+**Install**: DSH → **Plugins** in the left sidebar → Add plugin, paste the line below and press **Install**:
+
+(Include the version — a release younger than 24 hours is resolved back to the previous one by pnpm's `minimumReleaseAge`.)
 
 ```
 dsh-notify-hao@1.1.0
