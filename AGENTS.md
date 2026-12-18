@@ -1,6 +1,6 @@
 # AI 维护规范
 
-本文件面向未来维护本仓库的 AI 助手。开始改动前，先完整阅读本文件、`README.md`、`README.zh.md`、`CHANGELOG.md`、`CHANGELOG.zh.md` 和 `package.json`。
+本文件面向未来维护本仓库的 AI 助手。开始改动前，先完整阅读本文件、`README.md`、`README.en.md`、`CHANGELOG.md`、`CHANGELOG.zh.md` 和 `package.json`。
 
 ## 项目定位
 
@@ -35,8 +35,8 @@
   - Client 端，浏览器模块
   - 包括提示音引擎、系统通知、设置页 UI、中英文字典
   - 顶部模块注册的 `id` 必须等于包名
-- `README.md` / `README.zh.md`
-  - 英文、中文说明文档
+- `README.md` / `README.en.md`
+  - 中文、英文说明文档；`README.md` 为默认中文，英文版为 `README.en.md`
   - 两份内容保持同步
 - `CHANGELOG.md` / `CHANGELOG.zh.md`
   - 英文、中文完整更新记录
@@ -64,7 +64,7 @@
    - 后续版本若必须迁移配置，先明确写出迁移方案，并保留旧字段的读取兼容
 
 3. **中英文同步**
-   - `README.md` 与 `README.zh.md` 同步
+   - `README.md` 与 `README.en.md` 同步
    - `CHANGELOG.md` 与 `CHANGELOG.zh.md` 同步
    - `lib/client.js` 中所有 locale key 必须同时加入 `zh` 和 `en` 字典
 
@@ -129,7 +129,7 @@
    pnpm pack
    ```
 
-5. 检查打包内容，确认 `lib/index.js`、`lib/client.js`、`cordis.patch.yml`、`LICENSE`、`package.json`、`README.md`、`README.zh.md`、`CHANGELOG.md`、`CHANGELOG.zh.md` 等文件按预期进入 tarball。
+5. 检查打包内容，确认 `lib/index.js`、`lib/client.js`、`cordis.patch.yml`、`LICENSE`、`package.json`、`README.md`、`README.en.md`、`CHANGELOG.md`、`CHANGELOG.zh.md` 等文件按预期进入 tarball。
 6. 不要把 `node_modules`、本地 tarball、临时文件、凭据或 token 提交进仓库。
 
 当前仓库没有自动化测试套件；修改后至少做语法检查、`pnpm pack` 检查和必要的安装/设置页手工验证。
@@ -145,7 +145,7 @@
    - 如果用户明确说明，可以直接将版本跳到指定版本，例如 `1.1.0` 或 `2.0.0`
    - 已发布版本不能覆盖；当前版本以 `package.json` 为准
 2. 更新 `package.json` 的 `version`
-3. 在 `README.md` 和 `README.zh.md` 的更新记录章节最上方增加对应版本说明
+3. 在 `README.md`（中文）和 `README.en.md`（英文）的更新记录章节最上方增加对应版本说明
 4. 在 `CHANGELOG.md` 和 `CHANGELOG.zh.md` 顶部增加同一版本的说明
 5. 搜索并更新 README 中所有硬编码的旧版本号，例如安装示例、CLI 命令、tarball 路径
 6. 如果兼容的 DSH 版本范围变化，更新 `package.json` 的 `engines.dsh`
