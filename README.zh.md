@@ -8,7 +8,7 @@
 
 [English](README.md) | 中文
 
-> 本包是 [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) 的修改版（基于上游 v1.9.8；修改版仓库：[Eiwamiao/dsh-plugin-task-completion-notifications](https://github.com/Eiwamiao/dsh-plugin-task-completion-notifications)），原作者 **`BillCx330`**，按 MIT 许可证分发；原版权与许可声明见 [LICENSE](LICENSE)。安装本修改版前请先卸载或停用原版 `dsh-plugin-notify-sounds`，不要同时启用两者。
+> 本包是 [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) 的修改版（基于上游 v1.9.8；修改版仓库：[Eiwamiao/dsh-notify-hao](https://github.com/Eiwamiao/dsh-notify-hao)），原作者 **`BillCx330`**，按 MIT 许可证分发；原版权与许可声明见 [LICENSE](LICENSE)。安装本修改版前请先卸载或停用原版 `dsh-plugin-notify-sounds`，不要同时启用两者。
 
 > **改名说明**：本包此前名为 `dsh-plugin-task-completion-notifications`。安装 `dsh-notify-hao` 前请先卸载旧包，不要同时启用两者。
 

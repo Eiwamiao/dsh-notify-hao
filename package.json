@@ -25,12 +25,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Eiwamiao/dsh-plugin-task-completion-notifications.git"
+    "url": "git+https://github.com/Eiwamiao/dsh-notify-hao.git"
   },
   "bugs": {
-    "url": "https://github.com/Eiwamiao/dsh-plugin-task-completion-notifications/issues"
+    "url": "https://github.com/Eiwamiao/dsh-notify-hao/issues"
   },
-  "homepage": "https://github.com/Eiwamiao/dsh-plugin-task-completion-notifications#readme",
+  "homepage": "https://github.com/Eiwamiao/dsh-notify-hao#readme",
   "engines": {
     "dsh": ">=0.3.0-rc.2 <0.4.0"
   },
