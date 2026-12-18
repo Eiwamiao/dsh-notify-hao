@@ -18,8 +18,7 @@
 
 <p align="center">English | <a href="README.md">中文</a></p>
 
-<img align="left" width="4" height="232" src="assets/readme-accent-line.svg" alt="">
-**System notifications in DSH, just like Codex and Grok!**
+<img align="left" width="4" height="232" src="assets/readme-accent-line.svg" alt="">**System notifications in DSH, just like Codex and Grok!**
 
 When a decision is needed or a task completes, your DSH lets you know through a chime and a pop-up (the chime's sound, how long the pop-up stays — all yours to decide!). It also reaches you while you are working elsewhere; click the pop-up in the bottom-right corner to jump straight back to the conversation.
 

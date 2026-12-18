@@ -18,8 +18,7 @@
 
 <p align="center">中文 | <a href="README.en.md">English</a></p>
 
-<img align="left" width="4" height="232" src="assets/readme-accent-line.svg" alt="">
-**在DSH中实现像Codex、Grok那样的系统通知！**
+<img align="left" width="4" height="232" src="assets/readme-accent-line.svg" alt="">**在DSH中实现像Codex、Grok那样的系统通知！**
 
 当决策或任务完成时，你的DSH会提醒你，通过提示音、弹窗（提示音的音效，弹窗显示时间......都由你自己决定！），当你正在别处操作时，DSH也能及时提醒你，点击屏幕右下角弹出的窗口即可迅速返回对话。
 
