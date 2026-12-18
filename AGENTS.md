@@ -175,7 +175,7 @@
 ## README / CHANGELOG 维护约定
 
 - README 顶部第一项为 `assets/notify-settings-screen-shot.png` 设置页截图；标题 `dsh-notify-hao`、顶部徽章、下一排的「修改来源」/「Modification source」徽章与语言切换行居中；修改来源徽章链接到 `#modification-source`
-- README 开头的标语、简介与安装说明使用 Markdown 引用块（`>`），渲染后左侧带竖线装饰
+- README 开头的标语、简介与安装说明左侧以 `assets/readme-accent-line.svg` 作装饰竖线；正文保持正常文字颜色，不使用会灰字的 Markdown 引用块
 - README 顶部的 Changelog 徽章跳转到 `#changelog` 章节
 - README 的更新日志章节只保留最新一版；标题使用「更新日志（最新）」/「Changelog (Latest)」，右侧「查看全部更新日志」/「View full changelog」徽章链接到完整的 `CHANGELOG.zh.md` / `CHANGELOG.md`
 - 两个 CHANGELOG 文件顶部互相提供语言切换链接
