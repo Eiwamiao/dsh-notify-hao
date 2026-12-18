@@ -15,6 +15,7 @@
 - The away-only description now uses the primary text color across two lines, spelling out that popup enablement, popup display time, and sound enablement are saved independently for the off/on states.
 - Added a short accent bar to the left of the away-only description.
 - Renamed “Enable popup” to “Enable popup notifications” and removed the explanatory captions from the popup and sound controls (including volume and the three trigger rows).
+- Updated the custom-sound caption and docs to state the actual limits: mp3 / wav / ogg / m4a / flac, up to 3 files, each at most 3MB, 0.15–15 seconds long, and not silent.
 
 ## v1.0.0 - 2026-12-15
 
