@@ -13,6 +13,7 @@
 - Grouped the Notifications settings into four sections — “Only when you are away from the page”, “Popups”, “Sounds”, and “Other” — using DSH's settings-card styling for Popups, Sounds, and Other; the away-only section is unboxed.
 - Removed the leftover indentation from the popup and sound-mode switches so every row in a card aligns on the left.
 - The away-only description now uses the primary text color across two lines, spelling out that popup enablement, popup display time, and sound enablement are saved independently for the off/on states.
+- Added a short accent bar to the left of the away-only description.
 
 ## v1.0.0 - 2026-12-15
 
