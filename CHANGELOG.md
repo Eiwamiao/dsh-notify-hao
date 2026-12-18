@@ -11,6 +11,7 @@
 - Legacy `enabled: false` preferences migrate to both modes' sound and popup switches off plus titleFlash and renotify off; `systemNotify: false` migrates to both popup switches off. Until migration succeeds, the legacy value remains a runtime opt-out.
 - Enlarged the Notifications page heading and removed the intro paragraph below it.
 - Grouped the Notifications settings into four thin-bordered sections — “Only when you are away from the page”, “Popups”, “Sounds”, and “Other” — using DSH's settings-card styling.
+- Removed the leftover indentation from the popup and sound-mode switches so every row in a card aligns on the left.
 
 ## v1.0.0 - 2026-12-15
 
