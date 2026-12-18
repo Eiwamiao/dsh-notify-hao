@@ -53,7 +53,7 @@ Or upload your own audio (mp3 / wav / ogg / m4a, up to 15s and 3MB each, validat
 
 ## ⚙️ Settings
 
-Settings → **Sounds** (between General and Models). Every feature has its own toggle, styled exactly like DSH's own preference pages:
+Settings → **Notifications** (between General and Models). Every feature has its own toggle, styled exactly like DSH's own preference pages:
 
 master switch and volume · per-trigger sounds with preview · sub-agent alerts · system notifications · window title alert · repeat interval · quiet hours · away-only mode · up to three named clips of your own · update checks (upgrades happen in the Plugins panel)
 
@@ -151,4 +151,5 @@ For anyone hacking on the code (exact details live in the source comments):
 
 ## 📜 Changelog [![English changelog](https://img.shields.io/badge/English_changelog-6b7280)](CHANGELOG.md) [![中文更新记录](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-6b7280)](CHANGELOG.zh.md)
 
+- **Unreleased**: Settings entry and page heading renamed to **Notifications**; the three Preview buttons for approval, question, and completion alerts stay aligned regardless of the selected sound's name length.
 - **v1.0.0** (2026-12-15) First release as `dsh-plugin-task-completion-notifications` (renamed from `dsh-plugin-notify-sounds-hao`). Modified fork of `dsh-plugin-notify-sounds` v1.9.8: system notifications are on by default; “Only when you are away from the page” now has independently saved “Enable sound”, “Enable popup”, and “Popup display time” settings for each mode (0 means the plugin never closes the notification itself); clicking a system notification also opens the conversation the alert belongs to; settings indentation and the in-field “sec” unit were also adjusted.

@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md)
 
+## 未发布
+
+- 设置页入口与页面标题由「提示音」改为「通知」（英文界面同步改为 “Notifications”）。
+- 审批、提问、完成三项提醒的「试听」按钮保持对齐，不再随所选音效名称长度左右错位。
+
 ## v1.0.0 - 2026-12-15
 
 首个以 `dsh-plugin-task-completion-notifications` 包名发布的版本（由 `dsh-plugin-notify-sounds-hao` 更名而来）。基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版：

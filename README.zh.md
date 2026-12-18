@@ -53,7 +53,7 @@ DSH 的状态提示只有视觉——状态点、侧栏标记。你一切到别�
 
 ## ⚙️ 设置
 
-设置 → **提示音**（位于「通用设置」与「模型」之间），每项功能都有独立开关，界面与 DSH 原生设置完全一致：
+设置 → **通知**（位于「通用设置」与「模型」之间），每项功能都有独立开关，界面与 DSH 原生设置完全一致：
 
 总开关与音量 · 三种触发各自的音效（含试听）· 子智能体提醒 · 系统通知 · 窗口标题提醒 · 重复提醒间隔 · 静音时段 · 仅离开页面提示 · 最多 3 个可改名的自定义音频 · 自动检查更新（升级在「插件」页完成）
 
@@ -151,4 +151,5 @@ dsh plugin --profile <你的 profile> add ./dsh-plugin-task-completion-notificat
 
 ## 📜 更新记录 [![English changelog](https://img.shields.io/badge/English_changelog-6b7280)](CHANGELOG.md) [![中文更新记录](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-6b7280)](CHANGELOG.zh.md)
 
+- **未发布**：设置页入口与标题由「提示音」改为「通知」；审批、提问、完成三项提醒的「试听」按钮保持对齐，不再随所选音效名称长度错位。
 - **v1.0.0**（2026-12-15）首个以 `dsh-plugin-task-completion-notifications` 包名发布的版本（由 `dsh-plugin-notify-sounds-hao` 更名而来）。基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版：系统通知默认开启；「仅在离开页面时提示」下新增按模式独立保存的「启用提示音」「启用弹窗」「弹窗显示时间」（0 表示插件不主动关闭通知）；点击系统通知会打开对应会话；并调整了设置页缩进与“秒”单位显示。

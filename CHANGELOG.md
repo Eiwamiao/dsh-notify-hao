@@ -2,6 +2,11 @@
 
 [中文](CHANGELOG.zh.md)
 
+## Unreleased
+
+- Renamed the settings entry and page heading from “Sounds” / “Notification sounds” to “Notifications” (Chinese: “通知”).
+- The three Preview buttons for approval, question, and completion alerts stay aligned regardless of the selected sound's name length.
+
 ## v1.0.0 - 2026-12-15
 
 First release as `dsh-plugin-task-completion-notifications` (renamed from `dsh-plugin-notify-sounds-hao`). Modified fork of `dsh-plugin-notify-sounds` v1.9.8:

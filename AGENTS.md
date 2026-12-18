@@ -102,6 +102,7 @@
 - 弹窗是通过浏览器 `Notification` API 发出的系统通知，不是 DSH 内的自绘弹窗
 - 点击系统通知会调用 `ctx.uiWorkspace.openSession(sessionId)` 打开对应会话，并保留原有宿主唤窗请求；`uiWorkspace` 必须保留在 Client 的 `inject` 和 `package.json` 的 `dsh.client.inject` 中
 - 不要重新加入“只在页面隐藏/失焦时才弹窗”的限制；当前行为是窗口在前台时也按设置弹窗
+- 设置页导航入口与页面标题的中文名称为「通知」（英文为 `Notifications`）；三个触发提醒的「试听 / Preview」按钮必须保持对齐，选音下拉使用固定列宽，较长名称省略显示
 - 设置页行缩进和“秒”单位样式属于已确认的 UI 约定，修改布局时不要意外破坏
 
 ## 修改流程
