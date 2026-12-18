@@ -6,6 +6,7 @@
 
 - Renamed the settings entry and page heading from “Sounds” / “Notification sounds” to “Notifications” (Chinese: “通知”).
 - The three Preview buttons for approval, question, and completion alerts stay aligned regardless of the selected sound's name length.
+- Updated the master switch copy to “Enable notifications” and “Turn off to stop all notifications”.
 
 ## v1.0.0 - 2026-12-15
 

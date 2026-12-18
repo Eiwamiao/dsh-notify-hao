@@ -151,5 +151,5 @@ dsh plugin --profile <你的 profile> add ./dsh-plugin-task-completion-notificat
 
 ## 📜 更新记录 [![English changelog](https://img.shields.io/badge/English_changelog-6b7280)](CHANGELOG.md) [![中文更新记录](https://img.shields.io/badge/%E4%B8%AD%E6%96%87%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95-6b7280)](CHANGELOG.zh.md)
 
-- **未发布**：设置页入口与标题由「提示音」改为「通知」；审批、提问、完成三项提醒的「试听」按钮保持对齐，不再随所选音效名称长度错位。
+- **未发布**：设置页入口与标题由「提示音」改为「通知」；审批、提问、完成三项提醒的「试听」按钮保持对齐，不再随所选音效名称长度错位；主开关文案改为「启用通知」「关闭后停止一切通知」。
 - **v1.0.0**（2026-12-15）首个以 `dsh-plugin-task-completion-notifications` 包名发布的版本（由 `dsh-plugin-notify-sounds-hao` 更名而来）。基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版：系统通知默认开启；「仅在离开页面时提示」下新增按模式独立保存的「启用提示音」「启用弹窗」「弹窗显示时间」（0 表示插件不主动关闭通知）；点击系统通知会打开对应会话；并调整了设置页缩进与“秒”单位显示。
