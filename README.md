@@ -12,11 +12,11 @@
   <a href="#changelog"><img src="https://img.shields.io/badge/%E6%9B%B4%E6%96%B0%E6%97%A5%E5%BF%97-6b7280" alt="更新日志"></a>
 </p>
 
+<p align="center">
+  <a href="#modification-source"><img src="https://img.shields.io/badge/%E4%BF%AE%E6%94%B9%E6%9D%A5%E6%BA%90-6b7280" alt="修改来源"></a>
+</p>
+
 <p align="center">中文 | <a href="README.en.md">English</a></p>
-
-> 本包是 [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) 的修改版（基于上游 v1.9.8；修改版仓库：[Eiwamiao/dsh-notify-hao](https://github.com/Eiwamiao/dsh-notify-hao)），原作者 **`BillCx330`**，按 MIT 许可证分发；原版权与许可声明见 [LICENSE](LICENSE)。安装本修改版前请先卸载或停用原版 `dsh-plugin-notify-sounds`，不要同时启用两者。
-
-> **改名说明**：本包此前名为 `dsh-plugin-task-completion-notifications`。安装 `dsh-notify-hao` 前请先卸载旧包，不要同时启用两者。
 
 **智能体在等你、或干完活时，轻轻响一声。**
 
@@ -160,3 +160,9 @@ dsh plugin --profile <你的 profile> add ./dsh-notify-hao
 ## 📜 更新日志（最新） [![查看全部更新日志](https://img.shields.io/badge/%E6%9F%A5%E7%9C%8B%E5%85%A8%E9%83%A8%E6%9B%B4%E6%96%B0%E6%97%A5%E5%BF%97-6b7280)](CHANGELOG.zh.md)
 
 - **v1.1.0**（2026-12-18）：设置页入口与标题由「提示音」改为「通知」；审批、提问、完成三项提醒的「试听」按钮保持对齐，不再随所选音效名称长度错位；放大「通知」页面标题并移除标题下的简介文字；设置项分成四个区域（「仅在离开页面时提示」「弹窗」「提示音」「其它」），其中「弹窗」「提示音」「其它」是带细边框的卡片，「仅在离开页面时提示」不加边框；该区域说明使用正文色并分两行，明确弹窗是否启用、弹窗显示时间、提示音是否启用按关闭/开启分别独立保存，并在左侧带一条短的主题色装饰竖线；各行统一左对齐；移除「启用通知」「系统通知」两个页面内总开关——整体停用改由 DSH 插件页负责，打开当前模式的「启用弹窗通知」时申请系统通知权限并显示权限状态；旧配置中的 `enabled: false` 会迁移为各提醒渠道全部关闭，`systemNotify: false` 会迁移为两套模式的弹窗都关闭；「启用弹窗通知」和提示音相关控件不再显示说明小字（权限状态提示保留）；自定义音效说明与文档已写明实际限制：支持 mp3 / wav / ogg / m4a / flac，最多 3 个，每个不超过 3MB、时长 0.15–15 秒且不能静音；三个选音下拉最上方均为「无」，自定义音效说明改为「添加后即可在上面选用。……」。包名由 `dsh-plugin-task-completion-notifications` 改为 `dsh-notify-hao`；设置命名空间、路由、自定义音频存储目录、CSS 标识、通知标签以及多窗口通信键由 `notify-sounds` 统一改为 `notify-hao`。旧设置不迁移。新的 `notify-hao` 命名空间不再沿用旧音量缩放迁移标记，避免新配置把默认音量 60% 立即减半成 30%。
+
+<a id="modification-source"></a>
+
+> 本包是 [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) 的修改版（基于上游 v1.9.8；修改版仓库：[Eiwamiao/dsh-notify-hao](https://github.com/Eiwamiao/dsh-notify-hao)），原作者 **`BillCx330`**，按 MIT 许可证分发；原版权与许可声明见 [LICENSE](LICENSE)。安装本修改版前请先卸载或停用原版 `dsh-plugin-notify-sounds`，不要同时启用两者。
+
+> **改名说明**：本包此前名为 `dsh-plugin-task-completion-notifications`。安装 `dsh-notify-hao` 前请先卸载旧包，不要同时启用两者。

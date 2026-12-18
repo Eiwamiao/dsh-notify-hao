@@ -12,11 +12,11 @@
   <a href="#changelog"><img src="https://img.shields.io/badge/Changelog-6b7280" alt="Changelog"></a>
 </p>
 
+<p align="center">
+  <a href="#modification-source"><img src="https://img.shields.io/badge/Modification_source-6b7280" alt="Modification source"></a>
+</p>
+
 <p align="center">English | <a href="README.md">中文</a></p>
-
-> This package is a modified fork of [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) (forked from upstream v1.9.8; fork repository: [Eiwamiao/dsh-notify-hao](https://github.com/Eiwamiao/dsh-notify-hao)), originally by **`BillCx330`** and distributed under the MIT License; the original copyright and permission notice is in [LICENSE](LICENSE). Uninstall or disable the original `dsh-plugin-notify-sounds` before installing this fork — do not enable both.
-
-> **Renamed:** this package was previously published as `dsh-plugin-task-completion-notifications`. Uninstall the old package before installing `dsh-notify-hao`; do not enable both.
 
 **A soft chime when the agent is waiting for you — or when it is done.**
 
@@ -160,3 +160,9 @@ For anyone hacking on the code (exact details live in the source comments):
 ## 📜 Changelog (Latest) [![View full changelog](https://img.shields.io/badge/View_full_changelog-6b7280)](CHANGELOG.md)
 
 - **v1.1.0** (2026-12-18): Settings entry and page heading renamed to **Notifications**; the three Preview buttons for approval, question, and completion alerts stay aligned regardless of the selected sound's name length; the Notifications page heading is larger and the intro paragraph below it was removed; the settings are grouped into four sections (“Only when you are away from the page”, “Popups”, “Sounds”, and “Other”), with Popups, Sounds, and Other in thin-bordered cards while the away-only section is unboxed; its description uses the primary text color across two lines, explains that popup enablement, popup time, and sound enablement are saved independently for the off/on states, and has a short accent bar on the left; every row is aligned on the left; the in-page master switches for notifications and system notifications were removed — disabling the plugin in DSH is the all-off action, and turning on a mode's **Enable popup notifications** requests OS-notification permission and shows its status there; legacy `enabled: false` profiles migrate to all alert channels off and `systemNotify: false` profiles to both mode popup switches off; **Enable popup notifications** and the sound controls no longer show explanatory captions (their permission-status hint stays); the custom-sound caption and docs now list the actual limits: mp3 / wav / ogg / m4a / flac, up to 3 files, each at most 3MB and 0.15–15 seconds long, and not silent; all three sound menus put **None** first, and the custom-sound caption starts “Pick one above after adding.” Renamed the package from `dsh-plugin-task-completion-notifications` to `dsh-notify-hao`; its settings namespace, routes, uploaded-sound directory, CSS identifiers, notification tags, and alert channel/leader keys now use `notify-hao` instead of `notify-sounds`. Old settings are not migrated. Reset the volume-scale migration marker for the new `notify-hao` namespace so a fresh config keeps the default 60% volume instead of immediately halving it to 30%.
+
+<a id="modification-source"></a>
+
+> This package is a modified fork of [dsh-plugin-notify-sounds](https://github.com/BillCx330/dsh-plugin-notify-sounds) (forked from upstream v1.9.8; fork repository: [Eiwamiao/dsh-notify-hao](https://github.com/Eiwamiao/dsh-notify-hao)), originally by **`BillCx330`** and distributed under the MIT License; the original copyright and permission notice is in [LICENSE](LICENSE). Uninstall or disable the original `dsh-plugin-notify-sounds` before installing this fork — do not enable both.
+
+> **Renamed:** this package was previously published as `dsh-plugin-task-completion-notifications`. Uninstall the old package before installing `dsh-notify-hao`; do not enable both.
