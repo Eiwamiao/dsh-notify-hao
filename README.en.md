@@ -42,7 +42,7 @@ Every visual detail of the settings section comes from DSH's own design system: 
 |---|---|
 | **Your decision is needed** | A chime when the agent raises an approval, a plan review, or a question — separate sounds for approvals and questions |
 | **Task finished** | A chime when a session goes from running to idle |
-| **Pop-up alerts** | An OS notification whenever the agent needs a decision or finishes a task (body is the approval reason or the question itself; **click to return to the window and open that conversation**), including while the window is minimised, covered, or merely unfocused; plus a mark on the window title (the taskbar on Windows; the Window menu, Mission Control and the Dock's window list on macOS) |
+| **Pop-up alerts** | An OS notification whenever the agent needs a decision or finishes a task (body is the approval reason or the question itself; **click to return to the window and open that conversation**); completion notifications put a `✅` before the conversation title. This includes while the window is minimised, covered, or merely unfocused; plus a mark on the window title (the taskbar on Windows; the Window menu, Mission Control and the Dock's window list on macOS) |
 | **Missed it? It reminds again** | Unanswered decisions re-ping every 1/5/15/30 minutes — and **stop for good once you have seen them**, even if you switch away again |
 | **Only what you care about** | Sub-agents (background tasks) are completely silent by default — only your own conversation is announced |
 | **Quiet when it should be** | Quiet hours (e.g. 22:00–08:00, wrapping past midnight), notify-only-when-away, individual sound and popup switches, or disable the whole plugin from the Plugins page |
