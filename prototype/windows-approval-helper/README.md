@@ -10,7 +10,7 @@ The Host starts it as:
 DshNotifyNativePrototype.exe --show
 ```
 
-and writes one JSON object to stdin:
+and writes one JSON object as the first line of stdin, then keeps stdin open:
 
 ```json
 { "title": "…", "body": "…", "timeoutSeconds": 60 }
@@ -23,17 +23,19 @@ The helper registers `AppNotificationManager`, shows a Windows app notification 
 
 It prints `RESULT allowed-once` or `RESULT rejected` to stdout when a button is clicked. With a positive `timeoutSeconds`, it waits that long and then removes the notification by tag/group (`dsh-approval` / `dsh-notify-hao`) and prints `RESULT expired`; `0` means it never closes the notification itself. Other notification clicks (the body) are ignored. The helper calls `MuteAudio()` so the plugin's own alert remains the only sound.
 
+The Host can write a line `cancel` to stdin when the approval has been answered in the DSH UI. The helper then removes its tag/group notification, prints `RESULT cancelled` and exits before the timeout, releasing the single native slot for a later approval. This avoids a stale helper causing a 409 and a full-screen-suppressed Web Notification fallback.
+
 The helper queries `SHQueryUserNotificationState` before building the notification. State 5 (`QUNS_ACCEPTS_NOTIFICATIONS`) selects `Reminder` (the banner stays on screen until handled or removed); any other state or a failed query selects `Urgent` where supported so the banner can still appear in full-screen (Windows may move it to the notification centre after about 10 seconds). It also calls `MuteAudio()`. The notification is removed by tag/group when `timeoutSeconds` expires.
 
 Measured on the Bilibili desktop client: a genuinely full-screen window keeps the state at 2 for the whole session; state 5 appeared only when leaving full-screen. Do not try to test the full-screen path by waiting for state 5.
 
-Each run appends diagnostic lines (`START`, `TIMEOUT`, `REGISTERED`, `SETTING`, `FOCUS`, `STATE`, `SCENARIO`, `EXISTING before-show/after-show`, `SHOWN`, `ACTIVATION`, `RESULT`) to `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log`. The title and body are not logged. The file rotates to `.old` at 512 KB. `FOCUS` is a best-effort undocumented WNF Focus Assist read (`0` means off).
+Each run appends diagnostic lines (`START`, `TIMEOUT`, `REGISTERED`, `SETTING`, `FOCUS`, `STATE`, `SCENARIO`, `EXISTING before-show/after-show`, `SHOWN`, `ACTIVATION`, `CANCEL`, `RESULT`) to `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log`. The title and body are not logged. The file rotates to `.old` at 512 KB. `FOCUS` is a best-effort undocumented WNF Focus Assist read (`0` means off).
 
 In a full-screen app, Windows 11 shows the `Urgent` notification first as a privacy view: a 「新的重要通知」 row with a 「查看通知」 button, not the body or compact button row. Clicking it reveals the complete approval notification. This is Windows behaviour, not missing action buttons in the helper.
 
 The helper registers a custom unpackaged-app display name and icon with `AppNotificationManager.Register("DeepSeek Harness", dsh-icon.ico)`. `dsh-icon.ico` is copied to the build output; if it is missing or registration fails, the helper falls back to `Register()`.
 
-The Host owns the `dsh-notify-hao` side: `lib/index.js` starts the helper on `POST /notify-hao/native-approval` and exposes `GET ?id=` for polling; `lib/client.js` turns the result into `PendingApproval.answer(...)`. A missing helper, a non-Windows host, or another native approval already occupying the single slot falls back to the ordinary browser `Notification`.
+The Host owns the `dsh-notify-hao` side: `lib/index.js` starts the helper on `POST /notify-hao/native-approval` and exposes `GET ?id=` for polling; `lib/client.js` turns the result into `PendingApproval.answer(...)`. When a native-attempted approval leaves the pending list (including an answer given in the DSH UI), the Client posts `{ cancel: true, requestKey }` and the Host writes `cancel` to the helper. A missing helper, a non-Windows host, or another genuinely concurrent native approval falls back to the ordinary browser `Notification`.
 
 ## Build
 

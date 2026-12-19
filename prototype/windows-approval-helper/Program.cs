@@ -54,12 +54,12 @@ internal static class Program
 
         Log("START");
 
+        var reader = new StreamReader(Console.OpenStandardInput(), Encoding.UTF8);
         NotificationPayload payload;
         try
         {
-            using var reader = new StreamReader(Console.OpenStandardInput(), Encoding.UTF8);
             payload = JsonSerializer.Deserialize<NotificationPayload>(
-                reader.ReadToEnd(),
+                reader.ReadLine() ?? "",
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new NotificationPayload();
         }
         catch (Exception error)
@@ -75,6 +75,25 @@ internal static class Program
             return 64;
         }
         Log("TIMEOUT " + payload.TimeoutSeconds);
+
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                while (reader.ReadLine() is { } line)
+                {
+                    if (line.Trim() != "cancel") continue;
+                    Log("CANCEL");
+                    decision = "cancelled";
+                    Activated.Set();
+                    break;
+                }
+            }
+            catch
+            {
+                // The stdin cancel reader is best-effort and must not affect the toast.
+            }
+        });
 
         AppNotificationManager.Default.NotificationInvoked += OnNotificationInvoked;
         var iconPath = Path.Combine(AppContext.BaseDirectory, "dsh-icon.ico");
@@ -181,6 +200,26 @@ internal static class Program
             Log("RESULT expired remaining=" + remainingCount);
             AppNotificationManager.Default.Unregister();
             return 2;
+        }
+
+        if (decision == "cancelled")
+        {
+            try
+            {
+                await AppNotificationManager.Default.RemoveByTagAndGroupAsync(NotificationTag, NotificationGroup);
+            }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine("could not remove cancelled notification: " + error.Message);
+                Log("ERROR remove-cancelled " + error.Message);
+                AppNotificationManager.Default.Unregister();
+                return 1;
+            }
+            Console.WriteLine("RESULT cancelled");
+            Console.Out.Flush();
+            Log("RESULT cancelled");
+            AppNotificationManager.Default.Unregister();
+            return 0;
         }
 
         Console.WriteLine("RESULT " + decision);

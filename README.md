@@ -142,10 +142,10 @@ dsh plugin --profile <你的 profile> add ./dsh-notify-hao
 - **通知权限**：桌面端放行；受限环境（某些浏览器策略）下被拒时，行内会引导手动允许，其余功能不受影响。
 - **macOS 的系统通知**：桌面外壳对权限请求一律放行，所以设置里恒显示「已授权」；**实际是否弹横幅由 macOS 决定**（系统设置 → 通知 → DeepSeek Harness），未签名的开发版可能静默失败——「显示已授权却没通知」多半不是插件的问题。
 - **弹窗显示时间**：数值是插件调用 `Notification.close()` 前的等待秒数（0 表示插件不主动关闭）；Windows 原生审批通知由 helper 到点移除通知，使用同一个设置。helper 根据 Windows 通知状态选择场景：普通桌面用 Reminder（横幅保持到处理或到期），全屏等会抑制通知时用 Urgent（可弹出，但 Windows 可能在约 10 秒后收进通知中心）。
-- **Windows 原生审批按钮（测试分支）**：Windows 上的 `approval` 请求在原生 helper 可用时改用 Windows App SDK 交互通知，带「拒绝」「允许一次」按钮，点击后直接回写 DSH 的同一个待审批请求。helper 缺失、不是 Windows 或另一个原生审批正在等待时回退普通系统通知。该功能尚未随 npm 包发布（测试分支的 helper 放在 profile 的 `native/win-x64` 中验证）。
+- **Windows 原生审批按钮（测试分支）**：Windows 上的 `approval` 请求在原生 helper 可用时改用 Windows App SDK 交互通知，带「拒绝」「允许一次」按钮，点击后直接回写 DSH 的同一个待审批请求。如果审批在 DSH 界面被回答，Client 会让旧 helper 清除它的通知并退出，释放唯一 native slot，后续申请仍可走原生。helper 缺失、不是 Windows 或确有另一个审批同时在等待时回退普通系统通知。该功能尚未随 npm 包发布（测试分支的 helper 放在 profile 的 `native/win-x64` 中验证）。
 - **全屏时的「查看通知」**：Windows 11 在全屏应用中使用 `Urgent` 时会先显示隐私视图「新的重要通知」+「查看通知」，不直接展示正文和「拒绝 / 允许一次」按钮；点「查看通知」后才是完整审批通知。这是 Windows 的系统行为。
 - **通知中的应用名与图标**：helper 通过 `AppNotificationManager.Register("DeepSeek Harness", dsh-icon.ico)` 给未打包应用注册显示名和图标，不再显示 `DshNotifyNativePrototype`。
-- **Windows 原生审批通知日志**：helper 每次运行把 `START`、`TIMEOUT`、`REGISTERED`、`SETTING`、`FOCUS`、`STATE`、`SCENARIO`、`EXISTING before-show/after-show`、`SHOWN`、`RESULT` 写入 `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log`（不记录标题和正文），超过 512KB 时轮换为 `.old`。`FOCUS` 是尽力而为的 WNF 专注状态诊断，`0` 表示未开启，查询失败也会记录。下次全屏下没看到横幅时，先看日志里有没有对应时间的 `START`，再看 `STATE`、`SCENARIO`、`SETTING` 和 `FOCUS`。
+- **Windows 原生审批通知日志**：helper 每次运行把 `START`、`TIMEOUT`、`REGISTERED`、`SETTING`、`FOCUS`、`STATE`、`SCENARIO`、`EXISTING before-show/after-show`、`SHOWN`、`CANCEL`、`RESULT` 写入 `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log`（不记录标题和正文），超过 512KB 时轮换为 `.old`。`FOCUS` 是尽力而为的 WNF 专注状态诊断，`0` 表示未开启，查询失败也会记录。下次全屏下没看到横幅时，先看日志里有没有对应时间的 `START`，再看 `STATE`、`SCENARIO`、`SETTING` 和 `FOCUS`。
 
 ## 🧩 设计与实现
 
@@ -155,7 +155,7 @@ dsh plugin --profile <你的 profile> add ./dsh-notify-hao
 - **重复提醒的节拍**：15 秒粒度检查未处理决策；**看过即除名**（决策出现时你正在窗口、或之后回到窗口，都算看过），切走不重新武装；新问题替换旧问题会重置计时。免打扰期间的提醒直接作废，不会顺延到时段结束补发。
 - **通知点击回到窗口并打开对话**：渲染进程唤不起 OS 窗口，点击时 POST 到宿主半边的 `/notify-hao/focus`（带 connection 围栏），由宿主唤起；同一个点击还会调用 Client 的 `uiWorkspace.openSession(sessionId)`，直接切到该提醒所属的会话。Windows 用 DSH 自带的 `koffi` 直接调 `user32.dll`（不引新依赖、只操作窗口、不启动 PowerShell——那会触发杀软主动防御并归因到 DSH）；桌面端/浏览器端按 `Origin` 头自动区分，浏览器端不误唤桌面窗口。
 - **通知折叠**：不把 `tag` 交给平台（平台替换旧通知时会吞掉指向它的点击），由插件自己关旧发新，并持有每一代通知对象的引用，避免点击回调被回收成死按钮。
-- **Windows 原生审批按钮**：Host 的 `/notify-hao/native-approval` 收到 `POST {title, body, requestKey}` 后启动 helper 并返回 job id；Client 轮询 `GET ?id=`，收到 `allowed-once` / `rejected` 后调用当前 `PendingApproval.answer(outcome)`，与 DSH 自己的审批卡共用同一个待处理对象。同一审批的重试复用 active job，最多一个原生审批同时等待；helper 按当前模式的「弹窗显示时间」移除通知（0 表示不主动关闭）。
+- **Windows 原生审批按钮**：Host 的 `/notify-hao/native-approval` 收到 `POST {title, body, requestKey}` 后启动 helper 并返回 job id；Client 轮询 `GET ?id=`，收到 `allowed-once` / `rejected` 后调用当前 `PendingApproval.answer(outcome)`，与 DSH 自己的审批卡共用同一个待处理对象。同一审批的重试复用 active job，最多一个原生审批同时等待；Client 发现某个已尝试 native 的审批从待审批列表消失（包括在 DSH 界面已允许/拒绝）时，会 `POST {cancel:true, requestKey}`，Host 向 helper 的 stdin 写入 `cancel` 行，helper 清理自己的 tag/group 通知并退出，因此不会占着 slot 让后续申请被 409 回退。helper 按当前模式的「弹窗显示时间」移除通知（0 表示不主动关闭）。
 - **按状态选通知场景**：helper 调用 `SHQueryUserNotificationState`；状态 5（`QUNS_ACCEPTS_NOTIFICATIONS`）用 `Reminder`，全屏/演示等其他状态或查询失败用 `Urgent`。实测 B 站客户端真正全屏时状态是 2，退出全屏后才变回 5，所以不要用等待 state 5 的方式测试全屏。`Urgent` 的按钮在 Windows 11 全屏隐私视图里需要先点「查看通知」才能看到。
 - **标题标记**：只做前缀加/删，与 DSH 自身的标题管理互不干扰；前缀按实际写入的文字记录，语言切换不叠加、不残留。「已完成」是未读消息——离开期间发生的完成才标记，回到页面即清除——不是常驻的「空闲」状态，看过的完成不会在每次切走时重新出现。macOS 桌面端按系统风格不画标题栏文字，同一份标记改由「窗口」菜单、Mission Control 和 Dock 窗口列表读出（见「已知边界」），所以那里的开关照常可用，只是行内文案说明去哪儿看。
 - **免打扰即遗忘**：静音时段内发生的决策与完成不记账——不响、不通知、不打标题标记，时段结束也不补发；本该在时段内发出的重复提醒直接作废。
