@@ -1,6 +1,6 @@
 # AI 维护规范
 
-本文件面向未来维护本仓库的 AI 助手。开始改动前，先完整阅读本文件、`README.md`、`README.en.md`、`CHANGELOG.md`、`CHANGELOG.zh.md` 和 `package.json`。
+本文件面向未来维护本仓库的 AI 助手。开始改动前，先完整阅读本文件、`HANDOFF.md`、`README.md`、`README.en.md`、`CHANGELOG.md`、`CHANGELOG.zh.md` 和 `package.json`。
 
 ## 项目定位
 
