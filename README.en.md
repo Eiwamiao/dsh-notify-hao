@@ -27,7 +27,7 @@ When a decision is needed or a task completes, your DSH lets you know through a 
 (Include the version — a release younger than 24 hours is resolved back to the previous one by pnpm's `minimumReleaseAge`.)
 
 ```
-dsh-notify-hao@1.3.0
+dsh-notify-hao@1.3.1
 ```
 
 ---
@@ -79,7 +79,7 @@ Everything applies immediately — no restart needed.
 2. Paste the package name **with a version** (this plugin is published on [npm](https://www.npmjs.com/package/dsh-notify-hao)):
 
    ```
-   dsh-notify-hao@1.3.0
+   dsh-notify-hao@1.3.1
    ```
 
    Do not drop the version: pnpm's `minimumReleaseAge` policy keeps a release younger than 24 hours out of automatic resolution, so the bare name resolves to the previous one. The current version is on [npm](https://www.npmjs.com/package/dsh-notify-hao?activeTab=versions).
@@ -104,13 +104,13 @@ If the update row says the install is not registered by the package manager (it 
 **Command line** — one command against the profile you actually use:
 
 ```sh
-dsh plugin --profile <your profile> add dsh-notify-hao@1.3.0
+dsh plugin --profile <your profile> add dsh-notify-hao@1.3.1
 ```
 
 **Local tarball** — in the package directory run `pnpm pack` to create the `.tgz`, then install it by its **path on disk**:
 
 ```sh
-dsh plugin --profile <your profile> add ./dsh-notify-hao-1.3.0.tgz
+dsh plugin --profile <your profile> add ./dsh-notify-hao-1.3.1.tgz
 ```
 
 (`dsh plugin add` hands its argument straight to the package manager, so it takes a local file path — a download URL will not work.)
@@ -121,7 +121,7 @@ dsh plugin --profile <your profile> add ./dsh-notify-hao-1.3.0.tgz
 dsh plugin --profile <your profile> add ./dsh-notify-hao
 ```
 
-**By hand** — add `"dsh-notify-hao": "1.3.0"` to `dependencies` in the profile's `package.json`, append `"dsh-notify-hao"` to `dsh.profile.bundles`, then run a package install (e.g. `pnpm install`) in the profile directory so the dependency lands in `node_modules`.
+**By hand** — add `"dsh-notify-hao": "1.3.1"` to `dependencies` in the profile's `package.json`, append `"dsh-notify-hao"` to `dsh.profile.bundles`, then run a package install (e.g. `pnpm install`) in the profile directory so the dependency lands in `node_modules`.
 
 The command line writes `dsh.profile.bundles` and installs the dependency for you. The package ships prebuilt artifacts and declares no lifecycle scripts, so nothing is built at install time. **Restart DSH** after installing (everyday upgrades that touch only the client half hot-reload).
 
@@ -167,19 +167,19 @@ For anyone hacking on the code (exact details live in the source comments):
 
 ## 📜 Changelog (Latest) [![View full changelog](https://img.shields.io/badge/View_full_changelog-6b7280)](CHANGELOG.md)
 
-### v1.3.0 (2026-12-19)
-
-**Version note**: this release is `v1.3.0` as specified by the maintainer; `v1.2.0` / the `1.2.x` series was not released (skipped).
+### v1.3.1 (2026-12-19)
 
 #### Plugin improvements
 
-- Added Windows native approval notifications: an `approval` request on Windows shows a Windows App SDK interactive notification with 「拒绝」/「允许一次」 buttons; the click result goes back through `PendingApproval.answer`, sharing the same pending object as DSH's approval card. If the helper is unavailable, fails to start, the host is not Windows, or another native approval is already waiting, the plugin falls back to an ordinary system notification; retries for the same approval reuse the active job.
-- Native approval notifications use the current mode's “Popup display time”; both away mode and always mode now default to 60 seconds, with 0 still meaning the plugin never closes the notification itself. The notification is removed by tag/group at the deadline.
-- The helper picks its scenario with `SHQueryUserNotificationState`: state 5 (`QUNS_ACCEPTS_NOTIFICATIONS`) selects `Reminder`; any other state or a failed query selects `Urgent` (falling back to `Reminder` when the system lacks Urgent support). The Bilibili desktop client reported state 2 during real full-screen use and returned to 5 only after leaving full-screen.
-- The helper registers its display name and icon with `AppNotificationManager.Register("DeepSeek Harness", dsh-icon.ico)`; notifications no longer show `DshNotifyNativePrototype`.
-- Notification titles now carry a type icon: question `❓`, approval/decision `❗`, task completion `✅`.
-- Each helper run writes diagnostics such as `START`, `STATE`, `SCENARIO`, `SETTING`, `FOCUS`, `EXISTING`, `CANCEL`, and `RESULT` to `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log` (no title or body; rotates to `.old` after 512 KB).
-- Bundled the Windows native approval helper into the npm package: the csproj now references `Microsoft.WindowsAppSDK.Foundation` 2.7.2 for only the notification components; the complete self-contained output (`native/win-x64`, 264 files, about 124 MiB) is in `package.json`'s `files`, and `pnpm pack` produces a tarball of about 49.95 MB. The helper extracted from the actual tarball was verified in both `STATE 5 → Reminder` and `STATE 2 → Urgent`.
+- The Windows native approval notification buttons now carry white transparent 16×16 PNG icons; when button styles are supported, 「拒绝」 uses Critical (red) and 「允许一次」 uses Success (green). If either icon is missing, both fall back to text-only buttons.
+
+##### Plugin detail page
+
+- The detail page description now follows the DSH interface language through `meta.description` in `locale/zh.json` / `locale/en.json`; the Chinese version uses the new two-paragraph copy and `package.json`'s default `description` is Chinese as well.
+- The detail page now uses dedicated English and Chinese documents (`docs/DETAIL.zh.md` / `docs/DETAIL.en.md`) independent of the GitHub README, with a usage guide and every released changelog entry (v1.3.0, v1.1.0, v1.0.0); the detail-page changelog omits the “Problems encountered and how they were resolved” section.
+- Three local SVG badge buttons now sit at the top of the detail page: “View GitHub homepage” opens the repository's main branch; “View usage guide” jumps to the usage tutorial inside the document; “View full changelog” jumps to the changelog section.
+- The settings screenshot was removed from the detail page.
+- Fixed the detail page opening partway down after the plugin is clicked from a scrolled list; it now starts at the top.
 
 #### Layout improvements
 
@@ -187,24 +187,19 @@ For anyone hacking on the code (exact details live in the source comments):
 
 #### Bug fixes
 
-- Fixed the full-screen approval case where only the sound played and no banner appeared: full-screen now uses `Urgent` instead of the `Reminder` scenario that Windows suppresses.
-- Fixed lost banners during consecutive approvals: after an approval was answered in the DSH UI, the old helper did not receive the answer and kept holding the single native slot until timeout; the next approval then received 409 and fell back to an ordinary Web Notification, which full-screen Windows hides. The Client now tells the Host to send `cancel` to the old helper; the helper removes its notification and exits immediately, freeing the slot.
-- Fixed a state-snapshot refresh being mistaken for a new approval (a fresh object for the same approval could trigger another native attempt and a 409 fallback); detection now uses a stable `approvalKey`.
-- Fixed native notifications showing the helper file name `DshNotifyNativePrototype` and not the DSH icon.
+- None.
 
 #### GitHub interface updates
 
-- None.
+- Updated the upgrade instructions in both READMEs: removed the outdated DSH 0.2.2 / 0.2.1 and upstream plugin 1.8.0 / 1.7.0 / 1.6.9 notes and switched to the current flow “Plugins in the sidebar → click this plugin → Update to <version>”; also corrected the version examples and the “click this plugin” wording.
+- Added the “v1.2.x was not released (skipped)” note to the latest README changelog and the v1.3.0 entry in CHANGELOG.
+- Added the `HANDOFF.md` maintenance handover and updated `AGENTS.md` (maintenance rules, communication conventions, test-branch cleanup and plugin detail page requirements).
 
 #### Problems encountered and how they were resolved
 
-- **Full-screen notification scenario**: `Reminder` stayed for 60 seconds on a normal desktop but produced only the chime in full-screen. Switching to `Urgent` made the banner appear in full-screen (Windows may move it to the notification centre after about 10 seconds; the helper still keeps it until the configured deadline). The final logic chooses the scenario from the Windows state.
-- **Misreading full-screen state**: I once treated “state becomes 5 at the instant full-screen is left while the window rectangle has not updated yet” as “state changes from 2 to 5 during full-screen”, and added a foreground-window-rectangle fallback. That was wrong and was reverted (`d6bfeeb` added it, `e69deac` removed it). Real full-screen is state 2; do not wait for state 5 or use the window rectangle to judge full-screen.
-- **Window operations disturbed the test**: using CUA to switch conversations or click the input while Bilibili was full-screen broke full-screen. Later testing used read-only state checks and did not touch windows.
-- **Consecutive-approval 409**: the timeline confirmed that answering in the DSH UI does not notify the helper, so the old helper continued to hold the slot and the next approval fell back to an ordinary notification. After the fix the logs showed `CANCEL → RESULT cancelled`, then a new helper successfully logged `STATE 2 → urgent → SHOWN`. See the [incident record](prototype/windows-approval-helper/INCIDENT-2026-12-19.md) for the full account.
-- **Windows 11 full-screen privacy view**: in full-screen, `Urgent` may first show “New important notification / View notification”; the body and buttons appear after clicking it. This is not the plugin losing its buttons.
-- **One still-unexplained miss**: at `16:24:23` the helper logged `STATE 2 / SCENARIO urgent / SHOWN`, and the Windows notification platform also recorded receipt and delivery, but the user saw no banner and nothing was clicked within 60 seconds. This was different from the consecutive-approval 409 and has not been explained yet; `SETTING`, `FOCUS`, `EXISTING`, and other fields were added afterward for the next reproduction.
-- **Helper package size**: referencing the full `Microsoft.WindowsAppSDK` meta-package pulled in unused WinUI / AI / ML / Search / Widgets and produced a 232 MiB self-contained output (520 files). Switching to `Microsoft.WindowsAppSDK.Foundation` alone reduced it to about 124 MiB (264 files); the actual `pnpm pack` tarball is 49.95 MB, below npm's roughly 100 MB publish limit. The helper extracted from that tarball was run in both states successfully.
+- **Markdown limits on the detail page**: DSH omits raw HTML (so the README's top screenshot, badges and `<h1>` do not appear there) and does not render fragment-only `#` links as clickable links. The detail page therefore uses dedicated documents and local SVG badges, with Client click interception keyed by an absolute GitHub URL plus heading text for in-page jumps.
+- **Shared scroll position between list and detail**: DSH 0.3.0's plugin manager shares one scroll container between the list and detail views without resetting it, so clicking this plugin from low in the list opened its document partway down. The plugin Client resets `[data-plugin-body]`'s `scrollTop` on the next frame without modifying DSH itself.
+- **Plugin-manager metadata cache**: after replacing locale / README files in a locally installed copy, refreshing the page did not always show the new content; the Host has to reread the metadata (a management operation or a DSH restart). Other users receive these changes only by installing a new npm release.
 
 <a id="modification-source"></a>
 

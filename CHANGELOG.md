@@ -2,6 +2,40 @@
 
 [中文](CHANGELOG.zh.md)
 
+## v1.3.1 - 2026-12-19
+
+### Plugin improvements
+
+- The Windows native approval notification buttons now carry white transparent 16×16 PNG icons; when button styles are supported, 「拒绝」 uses Critical (red) and 「允许一次」 uses Success (green). If either icon is missing, both fall back to text-only buttons.
+
+#### Plugin detail page
+
+- The detail page description now follows the DSH interface language through `meta.description` in `locale/zh.json` / `locale/en.json`; the Chinese version uses the new two-paragraph copy and `package.json`'s default `description` is Chinese as well.
+- The detail page now uses dedicated English and Chinese documents (`docs/DETAIL.zh.md` / `docs/DETAIL.en.md`) independent of the GitHub README, with a usage guide and every released changelog entry (v1.3.0, v1.1.0, v1.0.0); the detail-page changelog omits the “Problems encountered and how they were resolved” section.
+- Three local SVG badge buttons now sit at the top of the detail page: “View GitHub homepage” opens the repository's main branch; “View usage guide” jumps to the usage tutorial inside the document; “View full changelog” jumps to the changelog section.
+- The settings screenshot was removed from the detail page.
+- Fixed the detail page opening partway down after the plugin is clicked from a scrolled list; it now starts at the top.
+
+### Layout improvements
+
+- None.
+
+### Bug fixes
+
+- None.
+
+### GitHub interface updates
+
+- Updated the upgrade instructions in both READMEs: removed the outdated DSH 0.2.2 / 0.2.1 and upstream plugin 1.8.0 / 1.7.0 / 1.6.9 notes and switched to the current flow “Plugins in the sidebar → click this plugin → Update to <version>”; also corrected the version examples and the “click this plugin” wording.
+- Added the “v1.2.x was not released (skipped)” note to the latest README changelog and the v1.3.0 entry in CHANGELOG.
+- Added the `HANDOFF.md` maintenance handover and updated `AGENTS.md` (maintenance rules, communication conventions, test-branch cleanup and plugin detail page requirements).
+
+### Problems encountered and how they were resolved
+
+- **Markdown limits on the detail page**: DSH omits raw HTML (so the README's top screenshot, badges and `<h1>` do not appear there) and does not render fragment-only `#` links as clickable links. The detail page therefore uses dedicated documents and local SVG badges, with Client click interception keyed by an absolute GitHub URL plus heading text for in-page jumps.
+- **Shared scroll position between list and detail**: DSH 0.3.0's plugin manager shares one scroll container between the list and detail views without resetting it, so clicking this plugin from low in the list opened its document partway down. The plugin Client resets `[data-plugin-body]`'s `scrollTop` on the next frame without modifying DSH itself.
+- **Plugin-manager metadata cache**: after replacing locale / README files in a locally installed copy, refreshing the page did not always show the new content; the Host has to reread the metadata (a management operation or a DSH restart). Other users receive these changes only by installing a new npm release.
+
 ## v1.3.0 - 2026-12-19
 
 **Version note**: this release is `v1.3.0` as specified by the maintainer; `v1.2.0` / the `1.2.x` series was not released (skipped).
