@@ -21,42 +21,16 @@ internal static class Program
     private const string NotificationGroup = "dsh-notify-hao";
     private const string DisplayName = "DeepSeek Harness";
     private const int QUNS_ACCEPTS_NOTIFICATIONS = 5;
-    private const uint MONITOR_DEFAULTTONEAREST = 2;
     private static readonly ManualResetEventSlim Activated = new(false);
+    private static readonly object LogLock = new();
+    private static readonly string LogPath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "dsh-notify-hao",
+        "native-approval.log");
     private static string? decision;
 
     [DllImport("shell32.dll")]
     private static extern int SHQueryUserNotificationState(out int state);
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr GetForegroundWindow();
-
-    [DllImport("user32.dll")]
-    private static extern bool GetWindowRect(IntPtr window, out WinRect rect);
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr MonitorFromWindow(IntPtr window, uint flags);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern bool GetMonitorInfoW(IntPtr monitor, ref MonitorInfo info);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct WinRect
-    {
-        public int Left;
-        public int Top;
-        public int Right;
-        public int Bottom;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MonitorInfo
-    {
-        public int Size;
-        public WinRect Monitor;
-        public WinRect Work;
-        public uint Flags;
-    }
 
     [STAThread]
     private static async Task<int> Main(string[] args)
@@ -68,6 +42,8 @@ internal static class Program
             Console.Error.WriteLine("usage: DshNotifyNativePrototype --show (JSON notification payload on stdin)");
             return 64;
         }
+
+        Log("START");
 
         NotificationPayload payload;
         try
@@ -89,6 +65,7 @@ internal static class Program
             Console.Error.WriteLine("notification title is empty or timeout is negative");
             return 64;
         }
+        Log("TIMEOUT " + payload.TimeoutSeconds);
 
         AppNotificationManager.Default.NotificationInvoked += OnNotificationInvoked;
         var iconPath = Path.Combine(AppContext.BaseDirectory, "dsh-icon.ico");
@@ -98,16 +75,19 @@ internal static class Program
             {
                 AppNotificationManager.Default.Register(DisplayName, new Uri(iconPath));
                 Console.WriteLine("REGISTERED " + DisplayName);
+                Log("REGISTERED custom");
             }
             else
             {
                 AppNotificationManager.Default.Register();
                 Console.Error.WriteLine("dsh-icon.ico is missing; registered default notification identity");
+                Log("REGISTERED default");
             }
         }
         catch (Exception error)
         {
             Console.Error.WriteLine("custom notification identity failed: " + error.Message);
+            Log("REGISTERED default after-error");
             AppNotificationManager.Default.Register();
         }
 
@@ -121,16 +101,19 @@ internal static class Program
         {
             builder.SetScenario(AppNotificationScenario.Reminder);
             Console.WriteLine("SCENARIO reminder");
+            Log("SCENARIO reminder");
         }
         else if (AppNotificationBuilder.IsUrgentScenarioSupported())
         {
             builder.SetScenario(AppNotificationScenario.Urgent);
             Console.WriteLine("SCENARIO urgent");
+            Log("SCENARIO urgent");
         }
         else
         {
             builder.SetScenario(AppNotificationScenario.Reminder);
             Console.WriteLine("SCENARIO reminder (Urgent unsupported)");
+            Log("SCENARIO reminder (Urgent unsupported)");
         }
         var notification = builder.BuildNotification();
         notification.Tag = NotificationTag;
@@ -138,6 +121,7 @@ internal static class Program
         AppNotificationManager.Default.Show(notification);
         Console.WriteLine("SHOWN");
         Console.Out.Flush();
+        Log("SHOWN");
 
         var timeout = payload.TimeoutSeconds == 0 ? Timeout.InfiniteTimeSpan : TimeSpan.FromSeconds(payload.TimeoutSeconds);
         if (!await Task.Run(() => Activated.Wait(timeout)))
@@ -149,19 +133,23 @@ internal static class Program
             catch (Exception error)
             {
                 Console.Error.WriteLine("could not remove expired notification: " + error.Message);
+                Log("ERROR remove " + error.Message);
                 AppNotificationManager.Default.Unregister();
                 return 1;
             }
             var remaining = await AppNotificationManager.Default.GetAllAsync();
-            Console.WriteLine("REMAINING " + remaining.Count((item) => item.Tag == NotificationTag && item.Group == NotificationGroup));
+            var remainingCount = remaining.Count((item) => item.Tag == NotificationTag && item.Group == NotificationGroup);
+            Console.WriteLine("REMAINING " + remainingCount);
             Console.WriteLine("RESULT expired");
             Console.Out.Flush();
+            Log("RESULT expired remaining=" + remainingCount);
             AppNotificationManager.Default.Unregister();
             return 2;
         }
 
         Console.WriteLine("RESULT " + decision);
         Console.Out.Flush();
+        Log("RESULT " + decision);
         AppNotificationManager.Default.Unregister();
         return 0;
     }
@@ -172,30 +160,15 @@ internal static class Program
         {
             var hr = SHQueryUserNotificationState(out var state);
             Console.WriteLine("NOTIFICATION_STATE " + state);
+            Log("STATE " + state + " hr=" + hr);
             if (hr != 0) return false;
-            var foregroundFullscreen = IsForegroundWindowFullScreen();
-            Console.WriteLine("FOREGROUND_FULLSCREEN " + (foregroundFullscreen ? 1 : 0));
-            return state == QUNS_ACCEPTS_NOTIFICATIONS && !foregroundFullscreen;
+            return state == QUNS_ACCEPTS_NOTIFICATIONS;
         }
-        catch
+        catch (Exception error)
         {
+            Log("STATE query-exception " + error.Message);
             return false;
         }
-    }
-
-    private static bool IsForegroundWindowFullScreen()
-    {
-        var window = GetForegroundWindow();
-        if (window == IntPtr.Zero) return false;
-        if (!GetWindowRect(window, out var rect)) return false;
-        var monitor = MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST);
-        if (monitor == IntPtr.Zero) return false;
-        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
-        if (!GetMonitorInfoW(monitor, ref info)) return false;
-        return rect.Left <= info.Monitor.Left
-            && rect.Top <= info.Monitor.Top
-            && rect.Right >= info.Monitor.Right
-            && rect.Bottom >= info.Monitor.Bottom;
     }
 
     private static void OnNotificationInvoked(
@@ -205,13 +178,38 @@ internal static class Program
         var value = Extract(args.Argument, "decision");
         if (value is not ("allowed-once" or "rejected"))
         {
+            Log("ACTIVATION no-decision");
             Console.Error.WriteLine("ignored notification activation without a decision: " + args.Argument);
             Console.Error.Flush();
             return;
         }
 
+        Log("ACTIVATION decision=" + value);
         decision = value;
         Activated.Set();
+    }
+
+    private static void Log(string message)
+    {
+        try
+        {
+            var directory = Path.GetDirectoryName(LogPath);
+            if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+            var line = DateTimeOffset.Now.ToString("yyyy-MM-dd'T'HH:mm:ss.fffzzz")
+                + " [" + Environment.ProcessId + "] " + message + Environment.NewLine;
+            lock (LogLock)
+            {
+                if (File.Exists(LogPath) && new FileInfo(LogPath).Length > 512 * 1024)
+                {
+                    File.Move(LogPath, LogPath + ".old", true);
+                }
+                File.AppendAllText(LogPath, line, new UTF8Encoding(false));
+            }
+        }
+        catch
+        {
+            // Diagnostic logging must never interfere with the notification.
+        }
     }
 
     private static string Extract(string? argument, string key)
