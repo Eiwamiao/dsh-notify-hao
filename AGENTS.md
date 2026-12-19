@@ -42,10 +42,9 @@
   - 插件管理器页面的本地化元数据：`meta.description` 是当前界面语言的简介，`meta.detail` 指向该语言的详情文档
   - `package.json` 的 `description` 是中文默认简介；新增语言时两处一起维护
 - `docs/DETAIL.zh.md` / `docs/DETAIL.en.md`
-  - DSH 插件详情页专用文档，与 GitHub README 独立；图片用相对路径的 Markdown 图片引用同目录文件
-  - 文档包含使用教程与全部更新日志，发版时与 CHANGELOG.zh.md / CHANGELOG.md 同步（版本、分节标题各降一级），但每版的「遇到的问题与解决」/「Problems encountered and how they were resolved」一节不放进 DSH 详情页
-  - 顶部三个本地 SVG 徽章按钮：「查看GitHub主页」跳仓库 main；「查看使用说明」「查看完整更新日志」用绝对 GitHub URL 的 `#dsh-notify-hao-usage` / `#dsh-notify-hao-changelog` 片段作可点击链接，由 `lib/client.js` 的 `installPluginDetailJumpLinks` 在详情页内截获并滚到对应标题（DSH 不把纯 `#` 相对链接渲染成链接）；文档不放设置页截图
+  - DSH 插件详情页专用文档，包含使用教程与全部更新日志；与 GitHub README 独立
   - 详情文档与 `locale/*.json` 的 `meta.detail` 必须一起随 `package.json` 的 `files` 分发
+  - 具体要求见「插件详情页约定」一节
 - `CHANGELOG.md` / `CHANGELOG.zh.md`
   - 英文、中文完整更新日志
   - 两份内容保持同步
@@ -130,7 +129,36 @@
 - 「启用弹窗通知」标题下不显示说明小字，仅保留权限状态提示；「启用提示音」、音量、三种触发音效标题下也不显示说明小字；自定义音效等其它说明保留
 - 自定义音效限制：3 个槽位，单文件不超过 3MB，解码后时长 0.15–15 秒，峰值低于 0.001 的静音文件会被拒绝；格式支持 mp3 / wav / ogg / m4a / flac；界面说明必须体现这些限制
 - 设置页各区域内的行内容统一左对齐，不加额外行缩进；“秒”单位样式属于已确认的 UI 约定，修改布局时不要意外破坏
-- DSH 0.3.0 的插件管理器让列表与详情共用一个滚动容器且在切换视图时不归零；`lib/client.js` 的 `installPluginDetailScrollReset` 会在点击本插件卡片后的下一帧把 `[data-plugin-body]` 的 `scrollTop` 置 0（只在 `[data-plugin-detail="dsh-notify-hao"]` 出现时生效）。这是不改 DSH 本体的 workaround，DSH 修复后可删
+
+## 插件详情页约定
+
+以下仅适用于 DSH 插件管理器里的 `dsh-notify-hao` 详情页；通过插件仓库的 `locale`、`docs` 与 Client 实现，不修改 DSH 本体。
+
+### 简介
+
+- `locale/zh.json` / `locale/en.json` 的 `meta.description` 按 DSH 当前界面语言显示。
+- 中文简介（也是 `package.json` 的 `description` 默认值）固定为：
+
+  > 在DSH中实现像Codex、Grok那样的系统通知！
+  >
+  > 当决策或任务完成时，你的DSH会提醒你，通过提示音、弹窗（提示音的音效，弹窗显示时间......都由你自己决定！），当你正在别处操作时，DSH也能及时提醒你，点击屏幕右下角弹出的窗口即可迅速返回对话。
+
+- 英文简介是 `locale/en.json` 的对应译文（与 README.en.md 开头一致）。
+- DSH 的语言链末尾固定为 English：中文、英文界面分别显示两者的 `meta.description`，其它语言界面回退英文。
+
+### 详细文档
+
+- `locale/*.json` 的 `meta.detail` 分别指向 `docs/DETAIL.zh.md` / `docs/DETAIL.en.md`；它们是 DSH 详情页专用文档，与 GitHub README 独立。GitHub README 不要求展示详情页的「使用教程」或这三个跳转按钮，仍只保留最新一版更新日志。
+- 详情文档顶部固定三个本地 SVG 徽章按钮（`docs/btn-*.svg`），按此顺序：
+  1. 「查看GitHub主页」→ `https://github.com/Eiwamiao/dsh-notify-hao/tree/main`
+  2. 「查看使用说明」→ 详情文档内的「使用教程」/「Usage guide」
+  3. 「查看完整更新日志」→ 详情文档内的「更新日志」/「Changelog」
+- 详情页不放设置页截图；截图仍只用在 README 顶部（`assets/notify-settings-screen-shot.png`）。
+- 文档必须包含 `## 使用教程` / `## Usage guide` 与 `## 更新日志` / `## Changelog`。
+- 更新日志展示**全部版本**（不是只最新一版，目前为 v1.3.0、v1.1.0、v1.0.0），从完整的 `CHANGELOG.zh.md` / `CHANGELOG.md` 同步：版本与各分节标题各降一级（`### vX.Y.Z - 日期`、`#### …`）。但每版的「遇到的问题与解决」/「Problems encountered and how they were resolved」一节**不放进详情页**；完整 CHANGELOG 文件仍保留这一节。
+- DSH 的 Markdown 只渲染绝对 HTTP(S) 链接，不把纯 `#` 相对链接渲染成链接。后两个按钮在 Markdown 中用绝对 GitHub URL 加片段 `#dsh-notify-hao-usage` / `#dsh-notify-hao-changelog`；`lib/client.js` 的 `installPluginDetailJumpLinks` 在自己的详情页里截获点击，按标题文字（中英文）滚到对应标题，使用 `scrollIntoView({ block: "start", behavior: "smooth" })`。标题找不到时回退到 GitHub 链接；带修饰键或非左键的点击不拦截。
+- 点击插件卡片进入详情后要从顶部开始：`installPluginDetailScrollReset` 在下一帧把 `[data-plugin-body]` 的 `scrollTop` 置 0（仅点击 `data-plugin-package="dsh-notify-hao"` 后生效）。
+- `locale` 与 `docs` 必须在 `package.json` 的 `files` 中随包分发。
 
 ## 沟通约定
 
