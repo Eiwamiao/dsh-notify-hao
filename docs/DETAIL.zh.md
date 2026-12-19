@@ -1,6 +1,4 @@
-![DSH 通知设置界面](notify-settings-screen-shot.png)
-
-[![查看使用说明](btn-readme.zh.svg)](https://github.com/Eiwamiao/dsh-notify-hao/blob/main/README.md) [![查看完整更新日志](btn-changelog.zh.svg)](https://github.com/Eiwamiao/dsh-notify-hao/blob/main/CHANGELOG.zh.md)
+[![查看GitHub主页](btn-github.zh.svg)](https://github.com/Eiwamiao/dsh-notify-hao/tree/main) [![查看使用说明](btn-readme.zh.svg)](https://github.com/Eiwamiao/dsh-notify-hao/tree/main#dsh-notify-hao-usage) [![查看完整更新日志](btn-changelog.zh.svg)](https://github.com/Eiwamiao/dsh-notify-hao/tree/main#dsh-notify-hao-changelog)
 
 ## 使用教程
 

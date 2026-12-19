@@ -1,6 +1,4 @@
-![DSH notification settings page](notify-settings-screen-shot.png)
-
-[![Read the guide](btn-readme.en.svg)](https://github.com/Eiwamiao/dsh-notify-hao/blob/main/README.en.md) [![Full changelog](btn-changelog.en.svg)](https://github.com/Eiwamiao/dsh-notify-hao/blob/main/CHANGELOG.md)
+[![View GitHub homepage](btn-github.en.svg)](https://github.com/Eiwamiao/dsh-notify-hao/tree/main) [![View usage guide](btn-readme.en.svg)](https://github.com/Eiwamiao/dsh-notify-hao/tree/main#dsh-notify-hao-usage) [![View full changelog](btn-changelog.en.svg)](https://github.com/Eiwamiao/dsh-notify-hao/tree/main#dsh-notify-hao-changelog)
 
 ## Usage guide
 
