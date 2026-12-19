@@ -19,6 +19,8 @@
     <!-- AppNotificationManager is in Foundation. The full meta-package adds unused WinUI/AI/Search payload (232 MiB vs 124 MiB). -->
     <PackageReference Include="Microsoft.WindowsAppSDK.Foundation" Version="2.7.2" />
     <Content Include="dsh-icon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="dsh-reject.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="dsh-allow.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

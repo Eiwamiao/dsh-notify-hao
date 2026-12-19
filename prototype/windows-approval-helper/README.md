@@ -23,6 +23,8 @@ The helper registers `AppNotificationManager`, shows a Windows app notification 
 - 「拒绝」 → `decision=rejected`
 - 「允许一次」 → `decision=allowed-once`
 
+Both buttons carry a white transparent 16×16 PNG icon: `dsh-reject.png` (✕) and `dsh-allow.png` (✓). Windows switches the entire action row to icon-above-label buttons as soon as any button has an icon, so the helper only applies icons when both PNGs exist and otherwise falls back to text-only buttons. On builds that support button styles, 「拒绝」 uses `AppNotificationButtonStyle.Critical` (red) and 「允许一次」 uses `AppNotificationButtonStyle.Success` (green), guarded by `IsButtonStyleSupported()`. Both PNGs are copied to the build output next to `dsh-icon.ico` and ship inside `native/win-x64`.
+
 It prints `RESULT allowed-once` or `RESULT rejected` to stdout when a button is clicked. With a positive `timeoutSeconds`, it waits that long and then removes the notification by tag/group (`dsh-approval` / `dsh-notify-hao`) and prints `RESULT expired`; `0` means it never closes the notification itself. Other notification clicks (the body) are ignored. The helper calls `MuteAudio()` so the plugin's own alert remains the only sound.
 
 The Host can write a line `cancel` to stdin when the approval has been answered in the DSH UI. The helper then removes its tag/group notification, prints `RESULT cancelled` and exits before the timeout, releasing the single native slot for a later approval. This avoids a stale helper causing a 409 and a full-screen-suppressed Web Notification fallback.
@@ -55,7 +57,7 @@ Verified end to end in the test profile: a new approval started one helper, clic
 
 ## Packaging notes
 
-- The self-contained `Microsoft.WindowsAppSDK.Foundation` 2.7.2 build is 264 files, 129,651,706 bytes (about 124 MiB) uncompressed; `pnpm pack` produces a 49.95 MB `.tgz` (under npm's ~100 MB publish limit). The largest shipped file is 23.73 MiB, under GitHub's 100 MiB per-file limit.
-- The full build output is in `native/win-x64` in the repository. `package.json`'s `files` list includes `native/win-x64`, so the npm tarball contains all 264 helper files (verified with a tarball listing and by running the extracted helper).
+- The self-contained `Microsoft.WindowsAppSDK.Foundation` 2.7.2 build is 266 files, 129,653,123 bytes (about 124 MiB) uncompressed; `pnpm pack` produces a 52,380,592-byte (about 49.95 MiB) `.tgz` (under npm's ~100 MB publish limit). The largest shipped file is 23.73 MiB, under GitHub's 100 MiB per-file limit.
+- The full build output is in `native/win-x64` in the repository. `package.json`'s `files` list includes `native/win-x64`, so the npm tarball contains all 266 helper files (verified with a tarball listing and by running the extracted helper).
 - The helper is unpackaged and calls `AppNotificationManager.Default.Register("DeepSeek Harness", iconUri)` (with a `Register()` fallback); Windows handles the COM notification activation for it.
 - The notification display name is `DeepSeek Harness` with the DSH icon (`dsh-icon.ico`, extracted from the installed DSH executable); it no longer shows `DshNotifyNativePrototype`.

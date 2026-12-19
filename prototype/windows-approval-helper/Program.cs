@@ -128,11 +128,33 @@ internal static class Program
         }
         LogFocusState();
 
+        var rejectButton = new AppNotificationButton("拒绝")
+            .AddArgument("decision", "rejected");
+        var allowButton = new AppNotificationButton("允许一次")
+            .AddArgument("decision", "allowed-once");
+        var rejectIconPath = Path.Combine(AppContext.BaseDirectory, "dsh-reject.png");
+        var allowIconPath = Path.Combine(AppContext.BaseDirectory, "dsh-allow.png");
+        if (File.Exists(rejectIconPath) && File.Exists(allowIconPath))
+        {
+            // Windows switches the whole action row to icon buttons, so either every button
+            // gets an icon or none of them does.
+            rejectButton.SetIcon(new Uri(rejectIconPath));
+            allowButton.SetIcon(new Uri(allowIconPath));
+        }
+        else
+        {
+            Console.Error.WriteLine("button icons are missing; using text-only buttons");
+        }
+        if (AppNotificationButton.IsButtonStyleSupported())
+        {
+            rejectButton.SetButtonStyle(AppNotificationButtonStyle.Critical);
+            allowButton.SetButtonStyle(AppNotificationButtonStyle.Success);
+        }
         var builder = new AppNotificationBuilder()
             .AddText(title)
             .AddText(payload.Body)
-            .AddButton(new AppNotificationButton("拒绝").AddArgument("decision", "rejected"))
-            .AddButton(new AppNotificationButton("允许一次").AddArgument("decision", "allowed-once"))
+            .AddButton(rejectButton)
+            .AddButton(allowButton)
             .MuteAudio();
         if (UseReminderScenario())
         {

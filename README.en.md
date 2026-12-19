@@ -161,6 +161,7 @@ For anyone hacking on the code (exact details live in the source comments):
 - **Cooldown and robustness**: the same trigger does not fire twice within 2s for the same session (a second conversation's decision still rings); volume is guarded with `Number.isFinite` (a hand-edited `.nan` falls back to the default); a refused write snaps the control back and shows an error row; toggles disable mid-write against double-tap races.
 - **The volume slider** is uncontrolled: dragging paints one CSS custom property and only the release commits, so it never stutters or snaps back.
 - **Theme and layout**: `--dsw-alias-*` tokens throughout, section and row geometry copied from the official preference pages; sound pickers use the official `Menu` dropdown so nothing scrolls sideways.
+- **Plugin detail page opens at the top**: DSH 0.3.0's plugin manager shares one scroll container between the list and detail pages and does not reset it when the view changes; after its card is clicked, the Client sets the detail page's enclosing `[data-plugin-body]` `scrollTop` to zero on the next frame. This applies only to this plugin and does not change DSH itself.
 
 <a id="changelog"></a>
 

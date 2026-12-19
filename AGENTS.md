@@ -110,7 +110,8 @@
 - helper 的每次运行都会把 `START`、`TIMEOUT`、`REGISTERED`、`SETTING`、`FOCUS`、`STATE`、`SCENARIO`、`EXISTING before-show/after-show`、`SHOWN`、`ACTIVATION`、`CANCEL`、`RESULT`（含 `remaining` 数）追加到 `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log`；日志不写通知标题和正文，超过 512KB 时轮换为 `.old`。`FOCUS` 用未公开的 WNF `WNF_SHEL_QUIETHOURS_ACTIVE_PROFILE_CHANGED` 查询专注配置状态（0=未开启），仅作诊断且异常被吞掉。排查“全屏有时没有横幅”时先看日志：没有对应时间的 `START` → helper 没被调起（先查是否因旧 helper 仍占 slot 被 409 回退）；有 `SCENARIO reminder` → 状态选择不对；`STATE 2 / SCENARIO urgent / SHOWN` 且 `SETTING Enabled`、`FOCUS 0`、`EXISTING after-show>=1` 但没有横幅 → Windows 的通知抑制或显示问题
 - 全屏下 Windows 11 的 `Urgent` 通知会先走隐私视图：只显示「新的重要通知」和「查看通知」，不直接显示正文与「拒绝 / 允许一次」按钮；点「查看通知」后才显示完整通知。这是 Windows 行为，不能当作插件丢按钮。
 - helper 用 `AppNotificationManager.Register("DeepSeek Harness", dsh-icon.ico)` 给未打包应用注册显示名和图标（`dsh-icon.ico` 随构建输出；缺失则退回无参 `Register()`）；不要再让通知显示 `DshNotifyNativePrototype`
-- helper 打包：csproj 只引用 `Microsoft.WindowsAppSDK.Foundation` 2.7.2，不引用完整的 `Microsoft.WindowsAppSDK` 元包（否则会多出未用的 WinUI/AI/ML/Search/Widgets，约 232 MiB，而 Foundation-only 约 124 MiB / 264 个文件）。完整 Release 构建输出放在仓库 `native/win-x64` 并列入 `package.json` 的 `files`；修改 Program/csproj/图标后要重新构建并整体替换该目录，不能只换 exe。`pnpm pack` 的 tarball 约 49.95 MB（低于 npm 约 100 MB 限制，最大单文件 23.73 MiB）
+- Windows 原生审批通知的两个按钮带白色 16×16 透明 PNG 图标：「拒绝」用 `dsh-reject.png`（✕）加 `AppNotificationButtonStyle.Critical`（红），「允许一次」用 `dsh-allow.png`（✓）加 `AppNotificationButtonStyle.Success`（绿）；样式调用前用 `IsButtonStyleSupported()` 判断。Windows 只要通知里任一按钮设了图标，就会把整排按钮变成「图标在上、文字在下」并要求所有按钮都有图标，所以 helper 只在两张 PNG 都存在时一起 `SetIcon`，缺失时退回纯文字按钮。两张 PNG 在 `prototype/windows-approval-helper/` 和 `native/win-x64` 各有一份
+- helper 打包：csproj 只引用 `Microsoft.WindowsAppSDK.Foundation` 2.7.2，不引用完整的 `Microsoft.WindowsAppSDK` 元包（否则会多出未用的 WinUI/AI/ML/Search/Widgets，约 232 MiB，而 Foundation-only 约 124 MiB / 266 个文件）。完整 Release 构建输出放在仓库 `native/win-x64` 并列入 `package.json` 的 `files`；修改 Program/csproj/图标后要重新构建并整体替换该目录，不能只换 exe。`pnpm pack` 的 tarball 约 49.95 MB（低于 npm 约 100 MB 限制，最大单文件 23.73 MiB）
 - 点击系统通知会调用 `ctx.uiWorkspace.openSession(sessionId)` 打开对应会话，并保留原有宿主唤窗请求；`uiWorkspace` 必须保留在 Client 的 `inject` 和 `package.json` 的 `dsh.client.inject` 中
 - 系统通知标题在会话名前带类型图标：提问 `❓ `、需要审批/决策 `❗ `、任务完成 `✅ `；没有会话名时图标加在回退标题（「需要你的决策」/「任务完成」）前
 - 不要重新加入“只在页面隐藏/失焦时才弹窗”的限制；当前行为是窗口在前台时也按设置弹窗
@@ -121,10 +122,18 @@
 - 「启用弹窗通知」标题下不显示说明小字，仅保留权限状态提示；「启用提示音」、音量、三种触发音效标题下也不显示说明小字；自定义音效等其它说明保留
 - 自定义音效限制：3 个槽位，单文件不超过 3MB，解码后时长 0.15–15 秒，峰值低于 0.001 的静音文件会被拒绝；格式支持 mp3 / wav / ogg / m4a / flac；界面说明必须体现这些限制
 - 设置页各区域内的行内容统一左对齐，不加额外行缩进；“秒”单位样式属于已确认的 UI 约定，修改布局时不要意外破坏
+- DSH 0.3.0 的插件管理器让列表与详情共用一个滚动容器且在切换视图时不归零；`lib/client.js` 的 `installPluginDetailScrollReset` 会在点击本插件卡片后的下一帧把 `[data-plugin-body]` 的 `scrollTop` 置 0（只在 `[data-plugin-detail="dsh-notify-hao"]` 出现时生效）。这是不改 DSH 本体的 workaround，DSH 修复后可删
+
+## 沟通约定
+
+- 不要把流程性状态当作每轮汇报的固定内容反复强调（例如当前分支名、改动是否已提交、`main` 是否动过、`package.json` 的版本是否改过、是否已推送）。这些只在状态发生变化或用户问起时说明。
+- 只汇报实际结果和真正需要用户决定的事项；已经确认过的流程和安排不要再重复询问或复述。
 
 ## 修改流程
 
 每次更新前，先从 `main` 创建测试分支（例如 `test/<简述>`），在测试分支上开发和验证。验证无误后，必须得到用户明确同意，才能合并到 `main`、提升版本号、打 tag 或发布；未经同意不要修改 `package.json` 的 `version`，也不要执行 `npm publish` 或创建 Release。
+
+测试分支合并到 `main` 后，要及时删除对应的 `test/*` 分支：本地和 `origin` 都不保留，不要留在 GitHub 上。删除前确认它已完全合并（没有独有提交），且不是当前正在工作的分支。
 
 1. 先读相关文件，确认现有实现，不要直接覆盖。
 2. 只在本仓库里修改源码；不要修改 profile 的 `node_modules` 或安装目录副本。
