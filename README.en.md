@@ -47,7 +47,7 @@ Every visual detail of the settings section comes from DSH's own design system: 
 | **Only what you care about** | Sub-agents (background tasks) are completely silent by default — only your own conversation is announced |
 | **Quiet when it should be** | Quiet hours (e.g. 22:00–08:00, wrapping past midnight), notify-only-when-away, individual sound and popup switches, or disable the whole plugin from the Plugins page |
 | **Your sound, your way** | Nine built-in sounds, levelled to each other; **up to three of your own clips**, named and assignable to any alert (mp3 / wav / ogg / m4a / flac, up to 15s and 3MB each, at least 0.15s and not silent); volume — each feature with its own toggle |
-| **Update checks** | Checks npm and its mainland mirror in parallel for a newer version and gives the shortest route for your shell: **0.2.2 and later update in place from the Plugins panel**; 0.2.1 and earlier get the uninstall-and-add steps; a web profile gets the command line. A failed check lists what each source reported, and the row also flags an install the profile's lockfile does not match |
+| **Update checks** | Checks npm and its mainland mirror in parallel for a newer version and gives the matching update steps: **click Update in the Plugins panel** to update in place; a web profile gets the command line. A failed check lists what each source reported, and the row also flags an install the profile's lockfile does not match |
 
 ## 💡 Why
 
@@ -92,13 +92,12 @@ The "install source" dropdown above the box picks the download mirror (mainland 
 
 **Upgrades are installed by the package manager**, so the profile's lockfile moves with the files — a DSH plugin cannot install its own update durably (the manager refuses a package that is already declared, and its remove-then-install step unloads the very code that would finish the install). The plugin therefore only *checks*, and tells you where to install:
 
-- **0.2.2 and later**: **Plugins** in the sidebar → the row shows its version state, click update (no uninstall-and-add).
-- **0.2.1 and earlier**: **Plugins** in the left sidebar → uninstall this plugin under *Installed plugins* → **Add plugin** → paste `dsh-notify-hao@<version>` → Install → restart DSH. (Keep the version: pnpm's `minimumReleaseAge` policy keeps a freshly published version out of automatic resolution for its first 24 hours, so the bare name can resolve to the previous release.)
-
-Uninstalling keeps your settings: preferences and uploaded audio live in the profile (`cordis.patch.yml` and `notify-hao/sounds/`), so a reinstall restores them — including a clip migrated out of a pre-1.9.0 install.
+- **Desktop**: **Plugins** in the sidebar → the row shows its version state, click **Update** (no uninstall-and-add).
 - **On a `web` profile**: `dsh plugin --profile <your profile> add dsh-notify-hao@<version>`.
 
-The update row also warns when the running version is not what the profile's lockfile records — the state left behind by the pre-1.8.0 self-updater. One reinstall through the package manager fixes it for good.
+Uninstalling keeps your settings: preferences and uploaded audio live in the profile (`cordis.patch.yml` and `notify-hao/sounds/`), so a reinstall restores them.
+
+If the update row warns that the running version is not what the profile's lockfile records, reinstall once through the package manager as above.
 
 ### 🛠️ Other ways
 
@@ -111,7 +110,7 @@ dsh plugin --profile <your profile> add dsh-notify-hao@1.3.0
 **Local tarball** — in the package directory run `pnpm pack` to create the `.tgz`, then install it by its **path on disk**:
 
 ```sh
-dsh plugin --profile <your profile> add ./dsh-notify-hao-1.1.0.tgz
+dsh plugin --profile <your profile> add ./dsh-notify-hao-1.3.0.tgz
 ```
 
 (`dsh plugin add` hands its argument straight to the package manager, so it takes a local file path — a download URL will not work.)
@@ -122,7 +121,7 @@ dsh plugin --profile <your profile> add ./dsh-notify-hao-1.1.0.tgz
 dsh plugin --profile <your profile> add ./dsh-notify-hao
 ```
 
-**By hand** — add `"dsh-notify-hao": "1.1.0"` to `dependencies` in the profile's `package.json`, append `"dsh-notify-hao"` to `dsh.profile.bundles`, then run a package install (e.g. `pnpm install`) in the profile directory so the dependency lands in `node_modules`.
+**By hand** — add `"dsh-notify-hao": "1.3.0"` to `dependencies` in the profile's `package.json`, append `"dsh-notify-hao"` to `dsh.profile.bundles`, then run a package install (e.g. `pnpm install`) in the profile directory so the dependency lands in `node_modules`.
 
 The command line writes `dsh.profile.bundles` and installs the dependency for you. The package ships prebuilt artifacts and declares no lifecycle scripts, so nothing is built at install time. **Restart DSH** after installing (everyday upgrades that touch only the client half hot-reload).
 
@@ -130,15 +129,14 @@ The command line writes `dsh.profile.bundles` and installs the dependency for yo
 
 - **Where custom audio lives**: each file is stored by content hash under `profiles/<profile>/notify-hao/sounds/<sha256>.<ext>`, and the config keeps only its name. **Back up (or move) the whole profile directory** — copying `cordis.patch.yml` alone does not carry the audio. After uninstalling, at most the last file stays behind (a few hundred KB).
 - **Hand-edited config**: preferences live in the profile's `cordis.patch.yml`; values must match the schema (volume 0–100, a preset id, `HH:MM` times) or the plugin declines to load — just fix the value. The settings UI only ever writes valid values.
-- **Upgrades are installed by the package manager, not by the plugin**: 1.8.0 removed the self-installer (writing files in place never updated the profile's lockfile, so the next plugin install silently restored the old version). The update row still checks npm and its mainland mirror and reports a newer version, then gives the shortest route for your shell: **0.2.2 and later click Update in the Plugins panel**; 0.2.1 and earlier uninstall and add again; a web profile runs `dsh plugin add`.
-- **Versions up to 1.7.0** reach 1.8.0 through their own updater (1.8.0 keeps the same seven filenames), but that arrival is not registered with pnpm: reinstall once through the package manager as above and every later upgrade stays in place. Versions up to 1.6.9 cannot install a release that adds a file — their fixed whitelist refuses it safely; the same one-time reinstall fixes that too.
-- **Multiple windows** elect one page to speak (since 1.7.0): sounds, system notifications and repeat reminders therefore fire once for the whole GUI, not once per window. Title marks stay per-window, because each window has its own title. If the speaking page closes or crashes, another takes over within seconds.
+- **Upgrades are installed by the package manager, not by the plugin**: writing files in place never updated the profile's lockfile, so the next plugin install silently restored the old version. The update row still checks npm and its mainland mirror and reports a newer version, then gives the update steps: click **Update** in the Plugins panel, or run `dsh plugin add` on a web profile.
+- **Multiple windows** elect one page to speak: sounds, system notifications and repeat reminders therefore fire once for the whole GUI, not once per window. Title marks stay per-window, because each window has its own title. If the speaking page closes or crashes, another takes over within seconds.
 - **Where the macOS title mark shows up**: the Desktop hides the title-bar text by the platform's own convention (`titleBarStyle: "hiddenInset"`), so the mark is not drawn on the bar. It is still the window's real title, so it appears in the Window menu, the Mission Control / App Exposé window labels, and the Dock icon's window list ("Waiting for you <session> — DeepSeek Harness"). The switch works as usual, and the settings row says where to look; "Finished" is still unread news and retires when you return.
 - **Click-to-return** is fully implemented and tested on Windows; macOS / Linux fall back to the system deep link and are unverified. The in-app conversation jump is a Client navigation and does not depend on that OS focus route.
 - **A click is slower when the window was closed to the tray**: that case goes through the deep link so Electron can `show()` the window itself (otherwise the frame comes back while the page stays paused) — about 0.5–1.5s slower. On the welcome screen the deep link may do nothing.
 - **Third-party desktop wrappers** (e.g. DSH NEXT) register no `dsh://` protocol and expose no focus API, so clicking a notification cannot return you to the window there — the gap is on the host side, not something a plugin can close.
 - **The window is found by its title** — deliberately without inspecting other processes (that trips security software). If DSH ever changes its title format, click-to-return silently stops working; sounds and notifications are unaffected.
-- **The nav glyph** depends on the settings panel's DOM structure and silently falls back to the official gear after a DSH redesign — cosmetic only.
+- **The nav glyph** uses the official `settings.section.icon` slot; if the shell changes that slot, it may fall back to the official gear — cosmetic only.
 - **Notification permission** is granted on the Desktop; under restrictive policies the row shows how to allow it manually, everything else keeps working.
 - **macOS system notifications**: the desktop shell grants every permission request, so settings always say "granted" — whether a banner actually appears is up to macOS (System Settings → Notifications → DeepSeek Harness), and unsigned development builds may fail silently. "It says granted but nothing shows" is usually not this plugin.
 - **Popup display time** is the number of seconds the plugin waits before calling `Notification.close()` (0 means the plugin never closes it itself); a native Windows approval notification is removed by the helper at the same deadline. The helper picks the scenario from the Windows notification state: Reminder on a normal desktop (the banner stays until handled or removed), Urgent for a full-screen/presentation state (the banner can appear, but Windows may move it into the notification centre after about 10 seconds).
