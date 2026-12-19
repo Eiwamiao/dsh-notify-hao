@@ -38,6 +38,12 @@
 - `README.md` / `README.en.md`
   - 中文、英文说明文档；`README.md` 为默认中文，英文版为 `README.en.md`
   - 两份内容保持同步
+- `locale/zh.json` / `locale/en.json`
+  - 插件管理器页面的本地化元数据：`meta.description` 是当前界面语言的简介，`meta.detail` 指向该语言的详情文档
+  - `package.json` 的 `description` 是中文默认简介；新增语言时两处一起维护
+- `docs/DETAIL.zh.md` / `docs/DETAIL.en.md`
+  - DSH 插件详情页专用文档，与 GitHub README 独立；图片用相对路径的 Markdown 图片引用同目录文件
+  - 详情文档与 `locale/*.json` 的 `meta.detail` 必须一起随 `package.json` 的 `files` 分发
 - `CHANGELOG.md` / `CHANGELOG.zh.md`
   - 英文、中文完整更新日志
   - 两份内容保持同步
