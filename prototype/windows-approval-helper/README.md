@@ -23,7 +23,7 @@ The helper registers `AppNotificationManager`, shows a Windows app notification 
 
 It prints `RESULT allowed-once` or `RESULT rejected` to stdout when a button is clicked. With a positive `timeoutSeconds`, it waits that long and then removes the notification by tag/group (`dsh-approval` / `dsh-notify-hao`) and prints `RESULT expired`; `0` means it never closes the notification itself. Other notification clicks (the body) are ignored. The helper calls `MuteAudio()` so the plugin's own alert remains the only sound.
 
-The notification uses `AppNotificationScenario.Reminder` and `MuteAudio()`. On the test machine its banner stayed on screen for the full 60-second timeout; `timeoutSeconds` then removed the notification by tag/group.
+The notification uses `AppNotificationScenario.Urgent` (where supported) and `MuteAudio()`. Windows may move the banner into the notification centre after about 10 seconds; the notification then stays there until `timeoutSeconds` removes it by tag/group. A Reminder-scenario trial kept the banner on screen for 60 seconds on the desktop but produced no banner during full-screen use, so it was reverted.
 
 The Host owns the `dsh-notify-hao` side: `lib/index.js` starts the helper on `POST /notify-hao/native-approval` and exposes `GET ?id=` for polling; `lib/client.js` turns the result into `PendingApproval.answer(...)`. A missing helper, a non-Windows host, or another native approval already occupying the single slot falls back to the ordinary browser `Notification`.
 
@@ -39,7 +39,7 @@ The local verification build was copied to the test profile at `native/win-x64` 
 
 The first proof of concept was verified against Windows: a toast with both buttons appeared and each button produced its expected `decision` argument. The helper now reads dynamic title/body from stdin and is connected to DSH's Host/Client flow.
 
-Verified end to end in the test profile: a new approval started one helper, clicking the native notification button resolved the pending approval in DSH (`allowed-once`), and the helper exited. The final scenario is `Reminder` (confirmed by the user to stay on screen for 60 seconds); it is not `Urgent`, so Windows may suppress it during full-screen use or Do Not Disturb.
+Verified end to end in the test profile: a new approval started one helper, clicking the native notification button resolved the pending approval in DSH (`allowed-once`), and the helper exited. The final scenario is `Urgent`, because the Reminder trial failed the full-screen check.
 
 ## Packaging notes
 

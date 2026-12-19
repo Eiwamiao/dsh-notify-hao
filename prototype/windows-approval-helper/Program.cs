@@ -62,9 +62,10 @@ internal static class Program
             .AddButton(new AppNotificationButton("拒绝").AddArgument("decision", "rejected"))
             .AddButton(new AppNotificationButton("允许一次").AddArgument("decision", "allowed-once"))
             .MuteAudio();
-        // Reminder keeps the approval banner on screen until the user handles
-        // it or timeoutSeconds removes the notification.
-        builder.SetScenario(AppNotificationScenario.Reminder);
+        if (AppNotificationBuilder.IsUrgentScenarioSupported())
+        {
+            builder.SetScenario(AppNotificationScenario.Urgent);
+        }
         var notification = builder.BuildNotification();
         notification.Tag = NotificationTag;
         notification.Group = NotificationGroup;
