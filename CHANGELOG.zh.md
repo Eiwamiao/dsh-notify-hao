@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md)
 
+## 未发布（测试分支）
+
+- 新增 Windows 原生审批通知 helper：`approval` 待审批请求会弹出带「拒绝」「允许一次」按钮的 Windows App SDK 交互通知；点击后通过 `PendingApproval.answer` 回写为 `rejected` 或 `allowed-once`，与 DSH 自己的审批卡共用同一个待处理对象。
+- 原生 helper 不可用、启动失败、非 Windows 或另一个原生审批正在等待时回退到普通系统通知；同一审批的重试会复用已启动的 helper，避免重复弹窗。
+- 该功能尚未随 npm 包发布，验证时 helper 放在 profile 的 `native/win-x64` 中；`package.json` 版本号与 `files` 白名单尚未改动。
+
 ## v1.1.0 - 2026-12-18
 
 - 包名由 `dsh-plugin-task-completion-notifications` 改为 `dsh-notify-hao`；设置命名空间、路由、自定义音频存储目录、CSS 标识、通知标签以及多窗口通信键由 `notify-sounds` 统一改为 `notify-hao`。旧设置不迁移。

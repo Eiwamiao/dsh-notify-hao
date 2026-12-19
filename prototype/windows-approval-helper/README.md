@@ -1,35 +1,46 @@
-# Windows native approval notification prototype
+# Windows native approval notification helper
 
-This is a throwaway proof of concept for sending an approval through a Windows App SDK app notification and receiving the button result.
+This is the Windows App SDK helper behind `dsh-notify-hao`'s approval notifications.
 
-## What it proves
+## Runtime protocol
 
-- An unpackaged .NET console helper can call `AppNotificationManager.Default.Register()` and show a native Windows app notification.
-- `AppNotificationBuilder` can add two buttons: 「拒绝」 and 「允许一次」.
-- Windows activates the running helper when a button is clicked and passes back `decision=rejected` or `decision=allowed-once`.
-- The helper records the activation as JSON at `%LOCALAPPDATA%\DshNotifyNativePrototype\activation.json`.
+The Host starts it as:
 
-Verified on 2026-12-19:
+```text
+DshNotifyNativePrototype.exe --show
+```
 
-- Clicking 「允许一次」 produced `decision=allowed-once`.
-- Clicking 「拒绝」 produced `decision=rejected`.
-- The toast contains the expected button arguments:
-  `<action content='拒绝' arguments='decision=rejected'/>`
-  `<action content='允许一次' arguments='decision=allowed-once'/>`
+and writes one JSON object to stdin:
 
-## Run
+```json
+{ "title": "…", "body": "…" }
+```
+
+The helper registers `AppNotificationManager`, shows a Windows app notification with:
+
+- 「拒绝」 → `decision=rejected`
+- 「允许一次」 → `decision=allowed-once`
+
+It prints `RESULT allowed-once` or `RESULT rejected` to stdout when a button is clicked, or `RESULT expired` after five minutes without an answer. Other notification clicks (the body) are ignored.
+
+The Host owns the `dsh-notify-hao` side: `lib/index.js` starts the helper on `POST /notify-hao/native-approval` and exposes `GET ?id=` for polling; `lib/client.js` turns the result into `PendingApproval.answer(...)`. A missing helper, a non-Windows host, or another native approval already occupying the single slot falls back to the ordinary browser `Notification`.
+
+## Build
 
 ```powershell
 dotnet build .\prototype\windows-approval-helper\DshNotifyNativePrototype.csproj -c Release
-.\prototype\windows-approval-helper\bin\Release\net10.0-windows10.0.19041.0\win-x64\DshNotifyNativePrototype.exe
 ```
 
-The helper registers, shows the test notification, waits for a button click, writes the activation JSON, then unregisters and exits.
+The local verification build was copied to the test profile at `native/win-x64` so the Host could run it. A shipped npm package still needs the helper included under that directory (with `package.json` `files` updated); that packaging step is not done yet.
 
-## Prototype-only details
+## Prototype history
 
-- It uses Windows App SDK 2.7.2 and a self-contained build.
-- It sets the notification scenario to `Urgent` because Windows can otherwise hide the banner while a full-screen application is active. The shipping plugin should not bypass Do Not Disturb by default.
-- The activation argument contains only the clicked button's argument (`decision=...`); the root launch arguments are not included in the click event.
-- The self-contained build is about 232 MB. Shipping this needs trimming or a different deployment approach.
-- This does **not** yet touch the DSH Host/Client, read a real approval request, or call `PendingApproval.answer(...)`.
+The first proof of concept was verified against Windows: a toast with both buttons appeared and each button produced its expected `decision` argument. The helper now reads dynamic title/body from stdin and is connected to DSH's Host/Client flow.
+
+Verified end to end in the test profile: a new approval started one helper, clicking the native notification button resolved the pending approval in DSH (`allowed-once`), and the helper exited. The prototype had also used the `Urgent` scenario because a full-screen editor suppressed the normal banner; the integrated helper keeps that behaviour for approval alerts.
+
+## Packaging notes
+
+- Self-contained Windows App SDK 2.7.2 build output is about 232 MB.
+- The helper is unpackaged and calls `AppNotificationManager.Default.Register()`; Windows handles the COM notification activation for it.
+- The visible app name in the prototype is `DshNotifyNativePrototype`.

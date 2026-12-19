@@ -2,6 +2,12 @@
 
 [中文](CHANGELOG.zh.md)
 
+## Unreleased (test branch)
+
+- Added a Windows native approval-notification helper: an `approval` request shows a Windows App SDK interactive notification with 「拒绝」/「允许一次」 buttons; a click writes `rejected` or `allowed-once` back through `PendingApproval.answer`, sharing the same pending object as DSH's own approval card.
+- If the helper is missing, fails to start, the host is not Windows, or another native approval is already waiting, the Client falls back to the ordinary system notification. Retries for the same approval reuse the already-started helper so they do not show duplicates.
+- Not in the npm package yet: the helper was verified from the profile's `native/win-x64`. `package.json`'s version and `files` list are unchanged.
+
 ## v1.1.0 - 2026-12-18
 
 - Renamed the package from `dsh-plugin-task-completion-notifications` to `dsh-notify-hao`; its settings namespace, routes, uploaded-sound directory, CSS identifiers, notification tags, and alert channel/leader keys now use `notify-hao` instead of `notify-sounds`. Old settings are not migrated.
