@@ -187,6 +187,7 @@
 - README 的更新日志章节只保留最新一版；标题使用「更新日志（最新）」/「Changelog (Latest)」，右侧「查看全部更新日志」/「View full changelog」徽章链接到完整的 `CHANGELOG.zh.md` / `CHANGELOG.md`
 - 两个 CHANGELOG 文件顶部互相提供语言切换链接
 - 新增版本时，README 的 Changelog 条目与对应 CHANGELOG 文件的条目内容保持一致
+- 每个版本的更新日志固定分成五节：`### 插件优化`、`### 排版优化`、`### bug修复`、`### github界面更新`、`### 遇到的问题与解决`（英文版对应 Plugin improvements / Layout improvements / Bug fixes / GitHub interface updates / Problems encountered and how they were resolved）；没有内容的节写 `- 无。`。`插件优化`写新增或修改的功能与行为；`排版优化`只写插件界面布局、控件移动/增删和文案变化，不展开用法；`bug修复`写清修复前的问题；`github界面更新`写 README、徽章、截图、Release 等 GitHub 页面变化；`遇到的问题与解决`写开发或发布中遇到的坑、误判、处理结果和仍未解决的问题（详细事故可链接到对应记录）。README 的「更新日志（最新）」也使用同样的五节，并与 `CHANGELOG.zh.md` / `CHANGELOG.md` 中同版本的内容保持一致。
 - 不要在 README 中重新加入原作者 1.9.x 的历史更新日志；如需查看上游历史，通过修改来源声明里的上游仓库链接查看
 
 ## 安全与边界

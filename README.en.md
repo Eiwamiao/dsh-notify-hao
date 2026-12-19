@@ -168,7 +168,53 @@ For anyone hacking on the code (exact details live in the source comments):
 
 ## 📜 Changelog (Latest) [![View full changelog](https://img.shields.io/badge/View_full_changelog-6b7280)](CHANGELOG.md)
 
-- **v1.1.0** (2026-12-18): Settings entry and page heading renamed to **Notifications**; the three Preview buttons for approval, question, and completion alerts stay aligned regardless of the selected sound's name length; the Notifications page heading is larger and the intro paragraph below it was removed; the settings are grouped into four sections (“Only when you are away from the page”, “Popups”, “Sounds”, and “Other”), with Popups, Sounds, and Other in thin-bordered cards while the away-only section is unboxed; its description uses the primary text color across two lines, explains that popup enablement, popup time, and sound enablement are saved independently for the off/on states, and has a short accent bar on the left; every row is aligned on the left; the in-page master switches for notifications and system notifications were removed — disabling the plugin in DSH is the all-off action, and turning on a mode's **Enable popup notifications** requests OS-notification permission and shows its status there; legacy `enabled: false` profiles migrate to all alert channels off and `systemNotify: false` profiles to both mode popup switches off; **Enable popup notifications** and the sound controls no longer show explanatory captions (their permission-status hint stays); the custom-sound caption and docs now list the actual limits: mp3 / wav / ogg / m4a / flac, up to 3 files, each at most 3MB and 0.15–15 seconds long, and not silent; all three sound menus put **None** first, and the custom-sound caption starts “Pick one above after adding.” Renamed the package from `dsh-plugin-task-completion-notifications` to `dsh-notify-hao`; its settings namespace, routes, uploaded-sound directory, CSS identifiers, notification tags, and alert channel/leader keys now use `notify-hao` instead of `notify-sounds`. Old settings are not migrated. Reset the volume-scale migration marker for the new `notify-hao` namespace so a fresh config keeps the default 60% volume instead of immediately halving it to 30%.
+### v1.1.0 (2026-12-18)
+
+#### Plugin improvements
+
+- Renamed the package from `dsh-plugin-task-completion-notifications` to `dsh-notify-hao`; the settings namespace, routes, custom-sound directory, CSS identifiers, notification tags, and multi-window keys changed from `notify-sounds` to `notify-hao`. Old settings are not migrated.
+- Stopping all notifications is now done by disabling the plugin on the DSH Plugins page rather than an in-page master switch; sounds, popups, title marks, and repeat reminders keep their own switches.
+- Turning on a mode's “Enable popup notifications” now requests OS-notification permission and shows the status under that row; a denied or unavailable permission affects only popups, not sounds, title marks, or other features.
+- Legacy `enabled: false` migrates to both modes' sounds, popups, title marks, and repeat reminders off; `systemNotify: false` migrates to both modes' popups off. Until migration completes, the old values remain runtime offline gates.
+
+#### Layout improvements
+
+- Renamed the settings entry and page heading from “Sounds” to “Notifications” (Chinese: 「通知」).
+- Enlarged the Notifications heading and removed the page intro below it.
+- Grouped the settings into four sections — “Only when you are away from the page”, “Popups”, “Sounds”, and “Other”. Popups, Sounds, and Other are cards with DSH's thin border, radius, and background; the away-only section is unboxed.
+- The away-only description now uses primary text colour over two lines and has a short accent vertical line on the left.
+- Removed the leftover indentation from the popup and sound switches so every row in a card aligns on the left.
+- Removed the in-page “Enable notifications” and “System notifications” master switches; moved the notification-permission status under the current mode's “Enable popup notifications” row.
+- Renamed “Enable popup” to “Enable popup notifications” and removed the explanatory captions under the popup and sound controls (including volume and the three trigger sounds).
+- Extended the custom-sound caption to mp3 / wav / ogg / m4a / flac, up to 3 files, each at most 3MB, 0.15–15 seconds long, and not silent or nearly silent.
+- Added “None” (Chinese: 「无」) to the top of all three sound menus, removed the old “No sound” item at the bottom, and changed the custom-sound caption to “Pick one above after adding. …”.
+
+#### Bug fixes
+
+- Fixed the default volume dropping from 60% to 30% in the new namespace by resetting its volume-scale migration marker.
+- Fixed the three Preview buttons shifting left/right with the selected sound's name length: the sound menus now use a fixed column width with ellipsis and a full-name tooltip.
+- Fixed the custom-sound caption omitting real limits (FLAC, 3MB, 0.15 second minimum, rejected silent files).
+
+#### GitHub interface updates
+
+- Updated both README titles, npm version/download badges, npm links, and install commands to `dsh-notify-hao` / `dsh-notify-hao@1.1.0`; added a rename notice telling users to uninstall the old package first.
+- Updated the README feature and settings descriptions for the removed master switches, notification permission, popups, sounds, and custom-sound limits.
+- After release, renamed the GitHub repository to `dsh-notify-hao`, updated the package repository/homepage/bugs fields and repository links in README and AGENTS, filled the repository description, homepage, and topics, and created the GitHub Release `v1.1.0`.
+- Made the README default page Chinese: `README.md` is now Chinese, the English version moved to `README.en.md`, `README.zh.md` was removed, and language-switch links and packaged file lists were updated.
+- Added a settings screenshot at the top of both READMEs and centred the title, badges, and language links; replaced it with the more compact `assets/notify-settings-screen-shot.png`.
+- Localized the Chinese README's Changelog badge and heading to 「更新日志」 while keeping “Changelog” in English.
+- The README changelog now shows only the latest version, with heading「更新日志（最新）」and one「查看全部更新日志」badge on the right; the previous two language jump badges were removed.
+- Moved the source and rename notes below the changelog, and added a 「修改来源」 badge and heading below the top badges.
+- Refreshed the README tagline, introduction, and install instruction; added a purple decorative vertical line to the left of the intro and install text while keeping normal text colour.
+
+#### Problems encountered and how they were resolved
+
+- **Overlapping master switches**: “Enable notifications”, “System notifications”, and the per-mode “Enable popup” overlapped and were hard to understand. After discussion the two master switches were removed: stopping everything is now the DSH Plugins page, and permission requests moved to “Enable popup notifications”; old `enabled` / `systemNotify` values were migrated.
+- **Rename decision**: we first considered keeping the `notify-sounds` namespace to avoid config migration, then confirmed there was only one user and renamed everything to `notify-hao` (old settings are not migrated). The new namespace's volume migration marker was reset to fix the 60%→30% halving.
+- **Custom-sound limits**: after the user checked, the old caption was missing FLAC, 3MB, the 0.15 second minimum, and the silent-file limit; the caption and error messages now match the real validation.
+- **Local test installation**: before release the local profile used a repo link; switching back to the npm package left the old link behind, so pnpm repeatedly moved temporary directories to `.ignored` and installs hung. Cleaning the leftovers and restarting DSH fixed it; fresh installs are unaffected.
+- **npm publish delay**: querying `dsh-notify-hao@1.1.0` shortly after publishing still returned 404; after npm propagated it, the release was confirmed online with `latest` at `1.1.0`.
+- **GitHub still stale after release**: after the npm rename, the GitHub repo name, About, and Release were still old; the repo was renamed, links updated, and the `v1.1.0` Release added.
 
 <a id="modification-source"></a>
 

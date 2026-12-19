@@ -4,37 +4,123 @@
 
 ## Unreleased (test branch)
 
-- Added a Windows native approval-notification helper: an `approval` request shows a Windows App SDK interactive notification with 「拒绝」/「允许一次」 buttons; a click writes `rejected` or `allowed-once` back through `PendingApproval.answer`, sharing the same pending object as DSH's own approval card.
-- If the helper is missing, fails to start, the host is not Windows, or another native approval is already waiting, the Client falls back to the ordinary system notification. Retries for the same approval reuse the already-started helper so they do not show duplicates.
-- The default “Popup display time” is now 60 seconds for both away mode and always mode. Native Windows approval notifications pass the current mode's popup time to the helper, which removes the notification by tag/group when it expires (0 means it does not close it itself). The helper uses `SHQueryUserNotificationState` to choose the scenario: Reminder on a normal desktop (the banner stays until handled or removed), Urgent for a full-screen/presentation state (it can appear in full-screen, though Windows may move the banner into the notification centre after about 10 seconds), and Urgent when the query fails. A plain Reminder test stayed for 60 seconds on the desktop but produced only the chime in full-screen, so the scenario is now chosen by state. The helper also appends `START`, `TIMEOUT`, `STATE`, `SCENARIO`, `SHOWN`, `RESULT`, and related diagnostics to `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log` (no title or body) so a missing full-screen banner can be traced to whether the helper ran and which scenario it chose.
-- In full-screen mode Windows 11 shows `Urgent` notifications as a privacy view: “New important notification” and “View notification” first, with the body and 「拒绝」/「允许一次」 buttons after clicking through. The helper now registers the display name and icon via `AppNotificationManager.Register("DeepSeek Harness", dsh-icon.ico)` instead of showing `DshNotifyNativePrototype`.
-- Fixed the single-native-slot problem after consecutive approvals: if an approval is answered in the DSH UI, the Client now asks the Host to send `cancel` to the old helper, which removes its notification and exits immediately. A later request can use the native notification again instead of being rejected with 409 and falling back to an ordinary Web Notification that is hidden in full-screen mode. See the [incident record](prototype/windows-approval-helper/INCIDENT-2026-12-19.md) (Chinese) for the full timeline and verification logs.
-- Not in the npm package yet: the helper was verified from the profile's `native/win-x64`. `package.json`'s version and `files` list are unchanged.
+### Plugin improvements
+
+- Added Windows native approval notifications: an `approval` request on Windows shows a Windows App SDK interactive notification with 「拒绝」/「允许一次」 buttons; the click result goes back through `PendingApproval.answer`, sharing the same pending object as DSH's approval card. If the helper is unavailable, fails to start, the host is not Windows, or another native approval is already waiting, the plugin falls back to an ordinary system notification; retries for the same approval reuse the active job.
+- Native approval notifications use the current mode's “Popup display time”; both away mode and always mode now default to 60 seconds, with 0 still meaning the plugin never closes the notification itself. The notification is removed by tag/group at the deadline.
+- The helper picks its scenario with `SHQueryUserNotificationState`: state 5 (`QUNS_ACCEPTS_NOTIFICATIONS`) selects `Reminder`; any other state or a failed query selects `Urgent` (falling back to `Reminder` when the system lacks Urgent support). The Bilibili desktop client reported state 2 during real full-screen use and returned to 5 only after leaving full-screen.
+- The helper registers its display name and icon with `AppNotificationManager.Register("DeepSeek Harness", dsh-icon.ico)`; notifications no longer show `DshNotifyNativePrototype`.
+- Notification titles now carry a type icon: question `❓`, approval/decision `❗`, task completion `✅`.
+- Each helper run writes diagnostics such as `START`, `STATE`, `SCENARIO`, `SETTING`, `FOCUS`, `EXISTING`, `CANCEL`, and `RESULT` to `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log` (no title or body; rotates to `.old` after 512 KB).
+
+### Layout improvements
+
+- None.
+
+### Bug fixes
+
+- Fixed the full-screen approval case where only the sound played and no banner appeared: full-screen now uses `Urgent` instead of the `Reminder` scenario that Windows suppresses.
+- Fixed lost banners during consecutive approvals: after an approval was answered in the DSH UI, the old helper did not receive the answer and kept holding the single native slot until timeout; the next approval then received 409 and fell back to an ordinary Web Notification, which full-screen Windows hides. The Client now tells the Host to send `cancel` to the old helper; the helper removes its notification and exits immediately, freeing the slot.
+- Fixed a state-snapshot refresh being mistaken for a new approval (a fresh object for the same approval could trigger another native attempt and a 409 fallback); detection now uses a stable `approvalKey`.
+- Fixed native notifications showing the helper file name `DshNotifyNativePrototype` and not the DSH icon.
+
+### GitHub interface updates
+
+- None.
+
+### Problems encountered and how they were resolved
+
+- **Full-screen notification scenario**: `Reminder` stayed for 60 seconds on a normal desktop but produced only the chime in full-screen. Switching to `Urgent` made the banner appear in full-screen (Windows may move it to the notification centre after about 10 seconds; the helper still keeps it until the configured deadline). The final logic chooses the scenario from the Windows state.
+- **Misreading full-screen state**: I once treated “state becomes 5 at the instant full-screen is left while the window rectangle has not updated yet” as “state changes from 2 to 5 during full-screen”, and added a foreground-window-rectangle fallback. That was wrong and was reverted (`d6bfeeb` added it, `e69deac` removed it). Real full-screen is state 2; do not wait for state 5 or use the window rectangle to judge full-screen.
+- **Window operations disturbed the test**: using CUA to switch conversations or click the input while Bilibili was full-screen broke full-screen. Later testing used read-only state checks and did not touch windows.
+- **Consecutive-approval 409**: the timeline confirmed that answering in the DSH UI does not notify the helper, so the old helper continued to hold the slot and the next approval fell back to an ordinary notification. After the fix the logs showed `CANCEL → RESULT cancelled`, then a new helper successfully logged `STATE 2 → urgent → SHOWN`. See the [incident record](prototype/windows-approval-helper/INCIDENT-2026-12-19.md) for the full account.
+- **Windows 11 full-screen privacy view**: in full-screen, `Urgent` may first show “New important notification / View notification”; the body and buttons appear after clicking it. This is not the plugin losing its buttons.
+- **One still-unexplained miss**: at `16:24:23` the helper logged `STATE 2 / SCENARIO urgent / SHOWN`, and the Windows notification platform also recorded receipt and delivery, but the user saw no banner and nothing was clicked within 60 seconds. This was different from the consecutive-approval 409 and has not been explained yet; `SETTING`, `FOCUS`, `EXISTING`, and other fields were added afterward for the next reproduction.
 
 ## v1.1.0 - 2026-12-18
 
-- Renamed the package from `dsh-plugin-task-completion-notifications` to `dsh-notify-hao`; its settings namespace, routes, uploaded-sound directory, CSS identifiers, notification tags, and alert channel/leader keys now use `notify-hao` instead of `notify-sounds`. Old settings are not migrated.
-- Reset the volume-scale migration marker for the new `notify-hao` namespace so a fresh config keeps the default 60% volume instead of immediately halving it to 30%.
-- Renamed the settings entry and page heading from “Sounds” / “Notification sounds” to “Notifications” (Chinese: “通知”).
-- The three Preview buttons for approval, question, and completion alerts stay aligned regardless of the selected sound's name length.
-- Removed the in-page master switches (“Enable notifications” and “System notifications”): disabling the plugin in DSH is the all-off action, while sounds, popups, title marks, and repeat reminders each keep their own switch.
-- Opening a mode's “Enable popup notifications” now requests OS-notification permission and shows the permission status under that row; a denied or unavailable permission only affects popups.
-- Legacy `enabled: false` preferences migrate to both modes' sound and popup switches off plus titleFlash and renotify off; `systemNotify: false` migrates to both popup switches off. Until migration succeeds, the legacy value remains a runtime opt-out.
-- Enlarged the Notifications page heading and removed the intro paragraph below it.
-- Grouped the Notifications settings into four sections — “Only when you are away from the page”, “Popups”, “Sounds”, and “Other” — using DSH's settings-card styling for Popups, Sounds, and Other; the away-only section is unboxed.
-- Removed the leftover indentation from the popup and sound-mode switches so every row in a card aligns on the left.
-- The away-only description now uses the primary text color across two lines, spelling out that popup enablement, popup display time, and sound enablement are saved independently for the off/on states.
-- Added a short accent bar to the left of the away-only description.
-- Renamed “Enable popup” to “Enable popup notifications” and removed the explanatory captions from the popup and sound controls (including volume and the three trigger rows).
-- Updated the custom-sound caption and docs to state the actual limits: mp3 / wav / ogg / m4a / flac, up to 3 files, each at most 3MB, 0.15–15 seconds long, and not silent.
-- Moved the “None” option to the top of all three sound menus (Chinese label: “无”) and rewrote the custom-sound caption to “Pick one above after adding. Supports …”.
+### Plugin improvements
+
+- Renamed the package from `dsh-plugin-task-completion-notifications` to `dsh-notify-hao`; the settings namespace, routes, custom-sound directory, CSS identifiers, notification tags, and multi-window keys changed from `notify-sounds` to `notify-hao`. Old settings are not migrated.
+- Stopping all notifications is now done by disabling the plugin on the DSH Plugins page rather than an in-page master switch; sounds, popups, title marks, and repeat reminders keep their own switches.
+- Turning on a mode's “Enable popup notifications” now requests OS-notification permission and shows the status under that row; a denied or unavailable permission affects only popups, not sounds, title marks, or other features.
+- Legacy `enabled: false` migrates to both modes' sounds, popups, title marks, and repeat reminders off; `systemNotify: false` migrates to both modes' popups off. Until migration completes, the old values remain runtime offline gates.
+
+### Layout improvements
+
+- Renamed the settings entry and page heading from “Sounds” to “Notifications” (Chinese: 「通知」).
+- Enlarged the Notifications heading and removed the page intro below it.
+- Grouped the settings into four sections — “Only when you are away from the page”, “Popups”, “Sounds”, and “Other”. Popups, Sounds, and Other are cards with DSH's thin border, radius, and background; the away-only section is unboxed.
+- The away-only description now uses primary text colour over two lines and has a short accent vertical line on the left.
+- Removed the leftover indentation from the popup and sound switches so every row in a card aligns on the left.
+- Removed the in-page “Enable notifications” and “System notifications” master switches; moved the notification-permission status under the current mode's “Enable popup notifications” row.
+- Renamed “Enable popup” to “Enable popup notifications” and removed the explanatory captions under the popup and sound controls (including volume and the three trigger sounds).
+- Extended the custom-sound caption to mp3 / wav / ogg / m4a / flac, up to 3 files, each at most 3MB, 0.15–15 seconds long, and not silent or nearly silent.
+- Added “None” (Chinese: 「无」) to the top of all three sound menus, removed the old “No sound” item at the bottom, and changed the custom-sound caption to “Pick one above after adding. …”.
+
+### Bug fixes
+
+- Fixed the default volume dropping from 60% to 30% in the new namespace by resetting its volume-scale migration marker.
+- Fixed the three Preview buttons shifting left/right with the selected sound's name length: the sound menus now use a fixed column width with ellipsis and a full-name tooltip.
+- Fixed the custom-sound caption omitting real limits (FLAC, 3MB, 0.15 second minimum, rejected silent files).
+
+### GitHub interface updates
+
+- Updated both README titles, npm version/download badges, npm links, and install commands to `dsh-notify-hao` / `dsh-notify-hao@1.1.0`; added a rename notice telling users to uninstall the old package first.
+- Updated the README feature and settings descriptions for the removed master switches, notification permission, popups, sounds, and custom-sound limits.
+- After release, renamed the GitHub repository to `dsh-notify-hao`, updated the package repository/homepage/bugs fields and repository links in README and AGENTS, filled the repository description, homepage, and topics, and created the GitHub Release `v1.1.0`.
+- Made the README default page Chinese: `README.md` is now Chinese, the English version moved to `README.en.md`, `README.zh.md` was removed, and language-switch links and packaged file lists were updated.
+- Added a settings screenshot at the top of both READMEs and centred the title, badges, and language links; replaced it with the more compact `assets/notify-settings-screen-shot.png`.
+- Localized the Chinese README's Changelog badge and heading to 「更新日志」 while keeping “Changelog” in English.
+- The README changelog now shows only the latest version, with heading「更新日志（最新）」and one「查看全部更新日志」badge on the right; the previous two language jump badges were removed.
+- Moved the source and rename notes below the changelog, and added a 「修改来源」 badge and heading below the top badges.
+- Refreshed the README tagline, introduction, and install instruction; added a purple decorative vertical line to the left of the intro and install text while keeping normal text colour.
+
+### Problems encountered and how they were resolved
+
+- **Overlapping master switches**: “Enable notifications”, “System notifications”, and the per-mode “Enable popup” overlapped and were hard to understand. After discussion the two master switches were removed: stopping everything is now the DSH Plugins page, and permission requests moved to “Enable popup notifications”; old `enabled` / `systemNotify` values were migrated.
+- **Rename decision**: we first considered keeping the `notify-sounds` namespace to avoid config migration, then confirmed there was only one user and renamed everything to `notify-hao` (old settings are not migrated). The new namespace's volume migration marker was reset to fix the 60%→30% halving.
+- **Custom-sound limits**: after the user checked, the old caption was missing FLAC, 3MB, the 0.15 second minimum, and the silent-file limit; the caption and error messages now match the real validation.
+- **Local test installation**: before release the local profile used a repo link; switching back to the npm package left the old link behind, so pnpm repeatedly moved temporary directories to `.ignored` and installs hung. Cleaning the leftovers and restarting DSH fixed it; fresh installs are unaffected.
+- **npm publish delay**: querying `dsh-notify-hao@1.1.0` shortly after publishing still returned 404; after npm propagated it, the release was confirmed online with `latest` at `1.1.0`.
+- **GitHub still stale after release**: after the npm rename, the GitHub repo name, About, and Release were still old; the repo was renamed, links updated, and the `v1.1.0` Release added.
 
 ## v1.0.0 - 2026-12-15
 
-First release as `dsh-plugin-task-completion-notifications` (renamed from `dsh-plugin-notify-sounds-hao`). Modified fork of `dsh-plugin-notify-sounds` v1.9.8:
+First release as `dsh-plugin-task-completion-notifications` (renamed from `dsh-plugin-notify-sounds-hao`), a modified fork of `dsh-plugin-notify-sounds` v1.9.8.
+
+### Plugin improvements
 
 - System notifications are on by default.
-- Under "Only when you are away from the page", "Enable sound", "Enable popup", and "Popup display time" are saved independently for the away mode and the always mode.
-- Popup display time accepts only 0 or a positive integer; 0 means the plugin does not close the notification itself.
-- Clicking a system notification also opens the conversation the alert belongs to.
-- Settings indentation and the in-field unit display were adjusted.
+- Under “Only when you are away from the page”, “Enable sound”, “Enable popup”, and “Popup display time” are saved independently per mode; away mode defaults: sound on, popup off, 1 second; always mode defaults: sound on, popup on, 10 seconds.
+- Popup display time accepts only 0 or a positive integer; 0 means the plugin does not close the notification itself. Invalid input reverts to the last saved valid value.
+- Clicking a system notification also opens the conversation the alert belongs to, while keeping the existing host focus request.
+- With “System notifications” on, DSH no longer needs to be unfocused or the page hidden for notifications to appear; enable “Only when you are away from the page” if you only want reminders while away.
+
+### Layout improvements
+
+- Added three rows under “Only when you are away from the page”: “Enable sound”, “Enable popup”, and the numeric “Popup display time” input below “Enable popup”, with child-row indentation.
+- When “Enable popup” is off, the whole “Popup display time” row is greyed out and its input is disabled.
+- Removed the separate “Unit: seconds” line and placed “seconds” inside the numeric input.
+
+### Bug fixes
+
+- Fixed system notifications only making a sound without appearing while the DSH window was focused: removed the extra `pageIsAway()` requirement for system notifications.
+- Fixed the insufficient child-row indentation and the separate seconds-unit line in the settings page.
+
+### GitHub interface updates
+
+- Updated the Chinese and English README package names, repository links, install commands, and new settings documentation.
+- The README changelog now keeps only this version; removed the original author's older releases, added upstream/fork attribution including upstream v1.9.8, and set the author `BillCx330` in bold inline code.
+- Added a Changelog badge at the top of README and a `#changelog` anchor; added a full changelog link and `CHANGELOG.md`, then split it into Chinese and English files with language links, moving the jump buttons to the right of the changelog heading.
+- Added `AGENTS.md` maintenance rules; added both changelogs to `package.json`'s `files` list.
+- Switched from the multi-plugin `Eiwamiao/DSH` repository to a single-plugin repository, renamed it to `dsh-plugin-task-completion-notifications`, fast-forwarded the development branch into `main`, and updated the remote, repository links, and package repository / homepage / bugs fields.
+- Created the GitHub Release `v1.0.0` with the Chinese and English notes and the `.tgz` attachment.
+
+### Problems encountered and how they were resolved
+
+- **Sound only, no popup**: the profile's `dsh.profile.bundles` did not contain the plugin, so it was actually disabled; re-enabled it from the plugin manager. Another cause was code only showing system notifications when `pageAway()` was true; that restriction was removed.
+- **New package accidentally published as 1.1.0**: the new package started at 1.1.0 to avoid the old repo's existing `v1.0.0` tag; the user wanted it to start at 1.0.0 again. Deleted the GitHub `v1.1.0` tag and Release, unpublished npm 1.1.0, set the version back to 1.0.0, and republished. Unpublishing one npm version required 2FA and was completed with the phone Passkey.
+- **Old package and branch leftovers**: the old npm package `dsh-plugin-notify-sounds-hao` was deprecated and later removed; the old repository branch was deleted, leaving only `main`. This also resolved the branch-per-plugin setup leaving the default branch without plugin code and causing tag/Release conflicts.
+- **Old package name leftovers**: README, package fields, and links still had the old name; all were updated. The first historical commit message also contained the old name; after confirmation the Git history was rewritten and force-pushed, moving the `v1.0.0` tag and Release; npm's already-published `gitHead` could not be changed.
+- **npm 2FA blocked publishing**: direct `npm publish` after web login returned 403 pending 2FA/Passkey; after enabling Passkey the publish completed. The npm token exposed during this process was revoked as advised.
