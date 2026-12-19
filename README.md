@@ -155,7 +155,7 @@ dsh plugin --profile <你的 profile> add ./dsh-notify-hao
 - **通知点击回到窗口并打开对话**：渲染进程唤不起 OS 窗口，点击时 POST 到宿主半边的 `/notify-hao/focus`（带 connection 围栏），由宿主唤起；同一个点击还会调用 Client 的 `uiWorkspace.openSession(sessionId)`，直接切到该提醒所属的会话。Windows 用 DSH 自带的 `koffi` 直接调 `user32.dll`（不引新依赖、只操作窗口、不启动 PowerShell——那会触发杀软主动防御并归因到 DSH）；桌面端/浏览器端按 `Origin` 头自动区分，浏览器端不误唤桌面窗口。
 - **通知折叠**：不把 `tag` 交给平台（平台替换旧通知时会吞掉指向它的点击），由插件自己关旧发新，并持有每一代通知对象的引用，避免点击回调被回收成死按钮。
 - **Windows 原生审批按钮**：Host 的 `/notify-hao/native-approval` 收到 `POST {title, body, requestKey}` 后启动 helper 并返回 job id；Client 轮询 `GET ?id=`，收到 `allowed-once` / `rejected` 后调用当前 `PendingApproval.answer(outcome)`，与 DSH 自己的审批卡共用同一个待处理对象。同一审批的重试复用 active job，最多一个原生审批同时等待；helper 按当前模式的「弹窗显示时间」移除通知（0 表示不主动关闭）。
-- **按状态选通知场景**：helper 调用 `SHQueryUserNotificationState`，并检查前台窗口是否覆盖整块显示器。只有状态 5（`QUNS_ACCEPTS_NOTIFICATIONS`）且前台窗口没有全屏时用 `Reminder`；全屏/演示等其他状态、全屏前台窗口或查询失败用 `Urgent`。这能覆盖浏览器视频全屏时系统状态仍返回 5 的情况。`Urgent` 的按钮在 Windows 11 全屏隐私视图里需要先点「查看通知」才能看到。
+- **按状态选通知场景**：helper 调用 `SHQueryUserNotificationState`，并检查前台窗口是否覆盖整块显示器。只有状态 5（`QUNS_ACCEPTS_NOTIFICATIONS`）且前台窗口没有全屏时用 `Reminder`；全屏/演示等其他状态、全屏前台窗口或查询失败用 `Urgent`。即使 Windows 状态仍返回 5，只要前台窗口覆盖整块显示器也会改用 `Urgent`。`Urgent` 的按钮在 Windows 11 全屏隐私视图里需要先点「查看通知」才能看到。
 - **标题标记**：只做前缀加/删，与 DSH 自身的标题管理互不干扰；前缀按实际写入的文字记录，语言切换不叠加、不残留。「已完成」是未读消息——离开期间发生的完成才标记，回到页面即清除——不是常驻的「空闲」状态，看过的完成不会在每次切走时重新出现。macOS 桌面端按系统风格不画标题栏文字，同一份标记改由「窗口」菜单、Mission Control 和 Dock 窗口列表读出（见「已知边界」），所以那里的开关照常可用，只是行内文案说明去哪儿看。
 - **免打扰即遗忘**：静音时段内发生的决策与完成不记账——不响、不通知、不打标题标记，时段结束也不补发；本该在时段内发出的重复提醒直接作废。
 - **冷却与健壮性**：同一会话的同类触发 2 秒内不重复响（另一个会话的决策照常响）；音量经 `Number.isFinite` 防护（手改 YAML 的非法值回落默认）；写入被拒时控件回弹到已接受值并显示错误行；开关写入中禁用，防双击竞写。
