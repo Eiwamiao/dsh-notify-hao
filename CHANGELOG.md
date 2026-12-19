@@ -2,7 +2,7 @@
 
 [中文](CHANGELOG.zh.md)
 
-## Unreleased (test branch)
+## v1.3.0 - 2026-12-19
 
 ### Plugin improvements
 
