@@ -19,6 +19,7 @@ internal static class Program
 {
     private const string NotificationTag = "dsh-approval";
     private const string NotificationGroup = "dsh-notify-hao";
+    private const string DisplayName = "DeepSeek Harness";
     private const int QUNS_ACCEPTS_NOTIFICATIONS = 5;
     private static readonly ManualResetEventSlim Activated = new(false);
     private static string? decision;
@@ -59,7 +60,25 @@ internal static class Program
         }
 
         AppNotificationManager.Default.NotificationInvoked += OnNotificationInvoked;
-        AppNotificationManager.Default.Register();
+        var iconPath = Path.Combine(AppContext.BaseDirectory, "dsh-icon.ico");
+        try
+        {
+            if (File.Exists(iconPath))
+            {
+                AppNotificationManager.Default.Register(DisplayName, new Uri(iconPath));
+                Console.WriteLine("REGISTERED " + DisplayName);
+            }
+            else
+            {
+                AppNotificationManager.Default.Register();
+                Console.Error.WriteLine("dsh-icon.ico is missing; registered default notification identity");
+            }
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine("custom notification identity failed: " + error.Message);
+            AppNotificationManager.Default.Register();
+        }
 
         var builder = new AppNotificationBuilder()
             .AddText(title)
