@@ -43,16 +43,6 @@
 
 - 无。
 
-#### 遇到的问题与解决
-
-- **全屏提醒策略**：先试过 `Reminder`，普通桌面能留 60 秒，但全屏实测只有提示音不弹横幅；后来改用 `Urgent`（Windows 约 10 秒后会把横幅收进通知中心，helper 仍会保留通知到设定时间）。最终按 Windows 状态自动选择场景。
-- **全屏判断误读**：排查时曾把“退出全屏瞬间状态变成 5、窗口矩形还没更新”误当成“全屏期间 state 会从 2 变 5”，并加过前台窗口矩形兜底；确认误读后已回退（`d6bfeeb` 加入、`e69deac` 移除）。真实全屏是 state 2，不要靠等 state 5 或窗口矩形来判断全屏。
-- **窗口操作干扰测试**：全屏测试时用 CUA 切会话或点输入框会破坏全屏；后来只用只读的状态检测，不再操作窗口。
-- **连续审批 409**：确认过时间线：在 DSH 界面点「允许一次」不会通知 helper，旧 helper 继续占 slot，新审批因此回退成普通通知。修复后用日志验证了 `CANCEL → RESULT cancelled`，随后新 helper 正常 `STATE 2 → urgent → SHOWN`。完整过程见 [事故记录](https://github.com/Eiwamiao/dsh-notify-hao/blob/main/prototype/windows-approval-helper/INCIDENT-2026-12-19.md)。
-- **Windows 11 全屏隐私视图**：全屏下 `Urgent` 可能先显示「新的重要通知 / 查看通知」，点开后才有正文和按钮；这不是插件丢按钮。
-- **仍未定位的一次异常**：`16:24:23` 那次 helper 记录了 `STATE 2 / SCENARIO urgent / SHOWN`，Windows 通知平台也收到并投递了，但用户没有看到横幅，60 秒内也没有任何点击。这次与连续审批 409 不同，原因尚未确认；后续已增加 `SETTING`、`FOCUS`、`EXISTING` 等日志供再次复现时对比。
-- **helper 打包体积**：直接引用完整 `Microsoft.WindowsAppSDK` 元包会带入未使用的 WinUI / AI / ML / Search / Widgets，自包含输出约 232 MiB（520 个文件）；改为只引用 `Microsoft.WindowsAppSDK.Foundation` 后降到约 124 MiB（264 个文件），实际 `pnpm pack` tarball 为 49.95 MB，低于 npm 约 100 MB 的发布限制。已从生成的 tarball 解包并运行 helper，验证两种场景都正常。
-
 ### v1.1.0 - 2026-12-18
 
 #### 插件优化
@@ -92,15 +82,6 @@
 - 将来源声明和改名说明移到更新日志之后，并在顶部徽章下新增「修改来源」徽章和大标题。
 - 更新 README 顶部标语、功能简介和安装说明；给标语、简介和安装说明左侧加一条紫色装饰竖线，正文保持正常文字颜色。
 
-#### 遇到的问题与解决
-
-- **总开关含义重叠**：原本「启用通知」「系统通知」和当前模式的「启用弹窗」叠在一起，开关职责难以理解。讨论后删除了两个总开关：整体停用交给 DSH 插件页，权限申请移到「启用弹窗通知」；旧 `enabled` / `systemNotify` 值做了迁移。
-- **改名方案**：最初想保留 `notify-sounds` 的命名空间来避免配置迁移，确认只有单一用户后决定全量改为 `notify-hao`（旧设置不迁移）；同时把新命名空间的音量迁移标记重置，修掉默认 60% 被减半的问题。
-- **自定义音效限制文案**：用户核对后发现原说明漏了 FLAC、3MB、0.15 秒下限和静音限制；按真实校验规则补全说明和格式错误提示。
-- **本机测试安装**：发布前本机用的是仓库本地链接，切回 npm 包时残留链接让 pnpm 反复把临时目录移到 `.ignored`，安装一直卡住；清理残留并重启 DSH 后恢复（全新安装不受此影响）。
-- **npm 发布延迟**：发布后短时间查询 `dsh-notify-hao@1.1.0` 仍是 404；等待 npm 传播完成后确认已上线，`latest` 为 `1.1.0`。
-- **发布后 GitHub 还没更新**：npm 包改名后 GitHub 仓库名、About 和 Release 仍是旧的；随后完成仓库改名、链接更新，并补建 `v1.1.0` Release。
-
 ### v1.0.0 - 2026-12-15
 
 首个以 `dsh-plugin-task-completion-notifications` 包名发布的版本（由 `dsh-plugin-notify-sounds-hao` 更名而来）。基于 `dsh-plugin-notify-sounds` v1.9.8 的修改版。
@@ -132,11 +113,3 @@
 - 新建 `AGENTS.md` 维护规范；`package.json` 的 `files` 加入中英文 CHANGELOG。
 - 仓库从多插件的 `Eiwamiao/DSH` 改为单插件仓库，重命名为 `dsh-plugin-task-completion-notifications`，将分支快进合并到 `main` 并更新 remote、仓库链接和包内 repository / homepage / bugs 字段。
 - 创建 GitHub Release `v1.0.0`，包含中英文说明和 `.tgz` 附件。
-
-#### 遇到的问题与解决
-
-- **只有提示音、没有弹窗**：排查发现 profile 的 `dsh.profile.bundles` 中没有该插件，插件实际被禁用；在插件管理器中重新启用。随后确认另一个原因是代码只在 `pageIsAway()` 时才弹系统通知，已移除该限制。
-- **新包被误发成 1.1.0**：为避开旧包已有的 `v1.0.0` tag，新包一开始被设为 1.1.0；用户要求重新从 1.0.0 开始。解决：删除 GitHub 的 `v1.1.0` tag 和 Release，取消发布 npm 1.1.0，把版本改回 1.0.0 后重新发布。npm 的单版本取消发布需要 2FA，最终通过手机 Passkey 完成。
-- **旧包和旧分支残留**：旧 npm 包 `dsh-plugin-notify-sounds-hao` 先标记 deprecated，随后删除；旧仓库分支删除，只保留 `main`。这解决了一个仓库按分支放多个插件导致默认页面没有插件代码、tag/Release 互相冲突的问题。
-- **旧包名残留**：README、package 字段和链接中还有旧包名；逐项改为新名。历史首次提交的提交说明也有旧包名，经确认后重写 Git 历史并强推，`v1.0.0` tag 和 Release 同步移动；npm 已发布的 `gitHead` 无法回改。
-- **npm 2FA 拦住发布**：网页登录后直接 `npm publish` 返回 403，需要 2FA/Passkey 确认；启用 Passkey 后完成发布。过程中暴露过的 npm token 已按提醒作废。

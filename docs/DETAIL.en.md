@@ -43,16 +43,6 @@ Clicking a system notification returns to the window and opens that conversation
 
 - None.
 
-#### Problems encountered and how they were resolved
-
-- **Full-screen notification scenario**: `Reminder` stayed for 60 seconds on a normal desktop but produced only the chime in full-screen. Switching to `Urgent` made the banner appear in full-screen (Windows may move it to the notification centre after about 10 seconds; the helper still keeps it until the configured deadline). The final logic chooses the scenario from the Windows state.
-- **Misreading full-screen state**: I once treated “state becomes 5 at the instant full-screen is left while the window rectangle has not updated yet” as “state changes from 2 to 5 during full-screen”, and added a foreground-window-rectangle fallback. That was wrong and was reverted (`d6bfeeb` added it, `e69deac` removed it). Real full-screen is state 2; do not wait for state 5 or use the window rectangle to judge full-screen.
-- **Window operations disturbed the test**: using CUA to switch conversations or click the input while Bilibili was full-screen broke full-screen. Later testing used read-only state checks and did not touch windows.
-- **Consecutive-approval 409**: the timeline confirmed that answering in the DSH UI does not notify the helper, so the old helper continued to hold the slot and the next approval fell back to an ordinary notification. After the fix the logs showed `CANCEL → RESULT cancelled`, then a new helper successfully logged `STATE 2 → urgent → SHOWN`. See the [incident record](https://github.com/Eiwamiao/dsh-notify-hao/blob/main/prototype/windows-approval-helper/INCIDENT-2026-12-19.md) for the full account.
-- **Windows 11 full-screen privacy view**: in full-screen, `Urgent` may first show “New important notification / View notification”; the body and buttons appear after clicking it. This is not the plugin losing its buttons.
-- **One still-unexplained miss**: at `16:24:23` the helper logged `STATE 2 / SCENARIO urgent / SHOWN`, and the Windows notification platform also recorded receipt and delivery, but the user saw no banner and nothing was clicked within 60 seconds. This was different from the consecutive-approval 409 and has not been explained yet; `SETTING`, `FOCUS`, `EXISTING`, and other fields were added afterward for the next reproduction.
-- **Helper package size**: referencing the full `Microsoft.WindowsAppSDK` meta-package pulled in unused WinUI / AI / ML / Search / Widgets and produced a 232 MiB self-contained output (520 files). Switching to `Microsoft.WindowsAppSDK.Foundation` alone reduced it to about 124 MiB (264 files); the actual `pnpm pack` tarball is 49.95 MB, below npm's roughly 100 MB publish limit. The helper extracted from that tarball was run in both states successfully.
-
 ### v1.1.0 - 2026-12-18
 
 #### Plugin improvements
@@ -92,15 +82,6 @@ Clicking a system notification returns to the window and opens that conversation
 - Moved the source and rename notes below the changelog, and added a 「修改来源」 badge and heading below the top badges.
 - Refreshed the README tagline, introduction, and install instruction; added a purple decorative vertical line to the left of the intro and install text while keeping normal text colour.
 
-#### Problems encountered and how they were resolved
-
-- **Overlapping master switches**: “Enable notifications”, “System notifications”, and the per-mode “Enable popup” overlapped and were hard to understand. After discussion the two master switches were removed: stopping everything is now the DSH Plugins page, and permission requests moved to “Enable popup notifications”; old `enabled` / `systemNotify` values were migrated.
-- **Rename decision**: we first considered keeping the `notify-sounds` namespace to avoid config migration, then confirmed there was only one user and renamed everything to `notify-hao` (old settings are not migrated). The new namespace's volume migration marker was reset to fix the 60%→30% halving.
-- **Custom-sound limits**: after the user checked, the old caption was missing FLAC, 3MB, the 0.15 second minimum, and the silent-file limit; the caption and error messages now match the real validation.
-- **Local test installation**: before release the local profile used a repo link; switching back to the npm package left the old link behind, so pnpm repeatedly moved temporary directories to `.ignored` and installs hung. Cleaning the leftovers and restarting DSH fixed it; fresh installs are unaffected.
-- **npm publish delay**: querying `dsh-notify-hao@1.1.0` shortly after publishing still returned 404; after npm propagated it, the release was confirmed online with `latest` at `1.1.0`.
-- **GitHub still stale after release**: after the npm rename, the GitHub repo name, About, and Release were still old; the repo was renamed, links updated, and the `v1.1.0` Release added.
-
 ### v1.0.0 - 2026-12-15
 
 First release as `dsh-plugin-task-completion-notifications` (renamed from `dsh-plugin-notify-sounds-hao`), a modified fork of `dsh-plugin-notify-sounds` v1.9.8.
@@ -132,11 +113,3 @@ First release as `dsh-plugin-task-completion-notifications` (renamed from `dsh-p
 - Added `AGENTS.md` maintenance rules; added both changelogs to `package.json`'s `files` list.
 - Switched from the multi-plugin `Eiwamiao/DSH` repository to a single-plugin repository, renamed it to `dsh-plugin-task-completion-notifications`, fast-forwarded the development branch into `main`, and updated the remote, repository links, and package repository / homepage / bugs fields.
 - Created the GitHub Release `v1.0.0` with the Chinese and English notes and the `.tgz` attachment.
-
-#### Problems encountered and how they were resolved
-
-- **Sound only, no popup**: the profile's `dsh.profile.bundles` did not contain the plugin, so it was actually disabled; re-enabled it from the plugin manager. Another cause was code only showing system notifications when `pageAway()` was true; that restriction was removed.
-- **New package accidentally published as 1.1.0**: the new package started at 1.1.0 to avoid the old repo's existing `v1.0.0` tag; the user wanted it to start at 1.0.0 again. Deleted the GitHub `v1.1.0` tag and Release, unpublished npm 1.1.0, set the version back to 1.0.0, and republished. Unpublishing one npm version required 2FA and was completed with the phone Passkey.
-- **Old package and branch leftovers**: the old npm package `dsh-plugin-notify-sounds-hao` was deprecated and later removed; the old repository branch was deleted, leaving only `main`. This also resolved the branch-per-plugin setup leaving the default branch without plugin code and causing tag/Release conflicts.
-- **Old package name leftovers**: README, package fields, and links still had the old name; all were updated. The first historical commit message also contained the old name; after confirmation the Git history was rewritten and force-pushed, moving the `v1.0.0` tag and Release; npm's already-published `gitHead` could not be changed.
-- **npm 2FA blocked publishing**: direct `npm publish` after web login returned 403 pending 2FA/Passkey; after enabling Passkey the publish completed. The npm token exposed during this process was revoked as advised.
