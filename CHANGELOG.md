@@ -12,6 +12,7 @@
 - The helper registers its display name and icon with `AppNotificationManager.Register("DeepSeek Harness", dsh-icon.ico)`; notifications no longer show `DshNotifyNativePrototype`.
 - Notification titles now carry a type icon: question `❓`, approval/decision `❗`, task completion `✅`.
 - Each helper run writes diagnostics such as `START`, `STATE`, `SCENARIO`, `SETTING`, `FOCUS`, `EXISTING`, `CANCEL`, and `RESULT` to `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log` (no title or body; rotates to `.old` after 512 KB).
+- Bundled the Windows native approval helper into the npm package: the csproj now references `Microsoft.WindowsAppSDK.Foundation` 2.7.2 for only the notification components; the complete self-contained output (`native/win-x64`, 264 files, about 124 MiB) is in `package.json`'s `files`, and `pnpm pack` produces a tarball of about 49.95 MB. The helper extracted from the actual tarball was verified in both `STATE 5 → Reminder` and `STATE 2 → Urgent`.
 
 ### Layout improvements
 
@@ -36,6 +37,7 @@
 - **Consecutive-approval 409**: the timeline confirmed that answering in the DSH UI does not notify the helper, so the old helper continued to hold the slot and the next approval fell back to an ordinary notification. After the fix the logs showed `CANCEL → RESULT cancelled`, then a new helper successfully logged `STATE 2 → urgent → SHOWN`. See the [incident record](prototype/windows-approval-helper/INCIDENT-2026-12-19.md) for the full account.
 - **Windows 11 full-screen privacy view**: in full-screen, `Urgent` may first show “New important notification / View notification”; the body and buttons appear after clicking it. This is not the plugin losing its buttons.
 - **One still-unexplained miss**: at `16:24:23` the helper logged `STATE 2 / SCENARIO urgent / SHOWN`, and the Windows notification platform also recorded receipt and delivery, but the user saw no banner and nothing was clicked within 60 seconds. This was different from the consecutive-approval 409 and has not been explained yet; `SETTING`, `FOCUS`, `EXISTING`, and other fields were added afterward for the next reproduction.
+- **Helper package size**: referencing the full `Microsoft.WindowsAppSDK` meta-package pulled in unused WinUI / AI / ML / Search / Widgets and produced a 232 MiB self-contained output (520 files). Switching to `Microsoft.WindowsAppSDK.Foundation` alone reduced it to about 124 MiB (264 files); the actual `pnpm pack` tarball is 49.95 MB, below npm's roughly 100 MB publish limit. The helper extracted from that tarball was run in both states successfully.
 
 ## v1.1.0 - 2026-12-18
 

@@ -45,16 +45,17 @@ The Host owns the `dsh-notify-hao` side: `lib/index.js` starts the helper on `PO
 dotnet build .\prototype\windows-approval-helper\DshNotifyNativePrototype.csproj -c Release
 ```
 
-The local verification build was copied to the test profile at `native/win-x64` so the Host could run it. A shipped npm package still needs the helper included under that directory (with `package.json` `files` updated); that packaging step is not done yet.
+The project references only `Microsoft.WindowsAppSDK.Foundation` 2.7.2, because `AppNotificationManager` lives there. The full `Microsoft.WindowsAppSDK` meta-package pulled in unused WinUI, AI/ML, Search, and Widgets payloads (about 232 MiB instead of 124 MiB). The Release build output is copied as a whole to the repository's `native/win-x64` directory and listed in `package.json`'s `files`; the Host resolves it there. Rebuild and replace that whole directory when the helper changes — the exe alone is not enough.
 
 ## Prototype history
 
 The first proof of concept was verified against Windows: a toast with both buttons appeared and each button produced its expected `decision` argument. The helper now reads dynamic title/body from stdin and is connected to DSH's Host/Client flow.
 
-Verified end to end in the test profile: a new approval started one helper, clicking the native notification button resolved the pending approval in DSH (`allowed-once`), and the helper exited. State selection was checked both ways: state 5 chose Reminder, and a temporary full-screen window produced state 2, which chose Urgent. A plain Reminder trial failed the full-screen check.
+Verified end to end in the test profile: a new approval started one helper, clicking the native notification button resolved the pending approval in DSH (`allowed-once`), and the helper exited. State selection was checked both ways: state 5 chose Reminder, and a temporary full-screen window produced state 2, which chose Urgent. A plain Reminder trial failed the full-screen check. The packaged helper was also extracted from the actual `.tgz` and run from `package/native/win-x64` in both states.
 
 ## Packaging notes
 
-- Self-contained Windows App SDK 2.7.2 build output is about 232 MB.
+- The self-contained `Microsoft.WindowsAppSDK.Foundation` 2.7.2 build is 264 files, 129,651,706 bytes (about 124 MiB) uncompressed; `pnpm pack` produces a 49.95 MB `.tgz` (under npm's ~100 MB publish limit). The largest shipped file is 23.73 MiB, under GitHub's 100 MiB per-file limit.
+- The full build output is in `native/win-x64` in the repository. `package.json`'s `files` list includes `native/win-x64`, so the npm tarball contains all 264 helper files (verified with a tarball listing and by running the extracted helper).
 - The helper is unpackaged and calls `AppNotificationManager.Default.Register("DeepSeek Harness", iconUri)` (with a `Register()` fallback); Windows handles the COM notification activation for it.
 - The notification display name is `DeepSeek Harness` with the DSH icon (`dsh-icon.ico`, extracted from the installed DSH executable); it no longer shows `DshNotifyNativePrototype`.

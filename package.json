@@ -21,7 +21,8 @@
     "lib/client.js",
     "cordis.patch.yml",
     "README.en.md",
-    "assets"
+    "assets",
+    "native/win-x64"
   ],
   "license": "MIT",
   "repository": {

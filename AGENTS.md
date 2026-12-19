@@ -110,6 +110,7 @@
 - helper 的每次运行都会把 `START`、`TIMEOUT`、`REGISTERED`、`SETTING`、`FOCUS`、`STATE`、`SCENARIO`、`EXISTING before-show/after-show`、`SHOWN`、`ACTIVATION`、`CANCEL`、`RESULT`（含 `remaining` 数）追加到 `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log`；日志不写通知标题和正文，超过 512KB 时轮换为 `.old`。`FOCUS` 用未公开的 WNF `WNF_SHEL_QUIETHOURS_ACTIVE_PROFILE_CHANGED` 查询专注配置状态（0=未开启），仅作诊断且异常被吞掉。排查“全屏有时没有横幅”时先看日志：没有对应时间的 `START` → helper 没被调起（先查是否因旧 helper 仍占 slot 被 409 回退）；有 `SCENARIO reminder` → 状态选择不对；`STATE 2 / SCENARIO urgent / SHOWN` 且 `SETTING Enabled`、`FOCUS 0`、`EXISTING after-show>=1` 但没有横幅 → Windows 的通知抑制或显示问题
 - 全屏下 Windows 11 的 `Urgent` 通知会先走隐私视图：只显示「新的重要通知」和「查看通知」，不直接显示正文与「拒绝 / 允许一次」按钮；点「查看通知」后才显示完整通知。这是 Windows 行为，不能当作插件丢按钮。
 - helper 用 `AppNotificationManager.Register("DeepSeek Harness", dsh-icon.ico)` 给未打包应用注册显示名和图标（`dsh-icon.ico` 随构建输出；缺失则退回无参 `Register()`）；不要再让通知显示 `DshNotifyNativePrototype`
+- helper 打包：csproj 只引用 `Microsoft.WindowsAppSDK.Foundation` 2.7.2，不引用完整的 `Microsoft.WindowsAppSDK` 元包（否则会多出未用的 WinUI/AI/ML/Search/Widgets，约 232 MiB，而 Foundation-only 约 124 MiB / 264 个文件）。完整 Release 构建输出放在仓库 `native/win-x64` 并列入 `package.json` 的 `files`；修改 Program/csproj/图标后要重新构建并整体替换该目录，不能只换 exe。`pnpm pack` 的 tarball 约 49.95 MB（低于 npm 约 100 MB 限制，最大单文件 23.73 MiB）
 - 点击系统通知会调用 `ctx.uiWorkspace.openSession(sessionId)` 打开对应会话，并保留原有宿主唤窗请求；`uiWorkspace` 必须保留在 Client 的 `inject` 和 `package.json` 的 `dsh.client.inject` 中
 - 系统通知标题在会话名前带类型图标：提问 `❓ `、需要审批/决策 `❗ `、任务完成 `✅ `；没有会话名时图标加在回退标题（「需要你的决策」/「任务完成」）前
 - 不要重新加入“只在页面隐藏/失焦时才弹窗”的限制；当前行为是窗口在前台时也按设置弹窗

@@ -12,6 +12,7 @@
 - helper 通过 `AppNotificationManager.Register("DeepSeek Harness", dsh-icon.ico)` 注册通知显示名与图标，通知里不再显示 `DshNotifyNativePrototype`。
 - 通知标题按类型带图标：提问 `❓`、审批/决策 `❗`、任务完成 `✅`。
 - helper 会把每次运行的 `START`、`STATE`、`SCENARIO`、`SETTING`、`FOCUS`、`EXISTING`、`CANCEL`、`RESULT` 等诊断信息写入 `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log`（不记录标题和正文，超过 512KB 轮换为 `.old`）。
+- 将 Windows 原生审批 helper 正式纳入 npm 包：csproj 改用 `Microsoft.WindowsAppSDK.Foundation` 2.7.2，只带通知所需组件；完整自包含输出（`native/win-x64`，264 个文件、约 124 MiB）列入 `package.json` 的 `files`，`pnpm pack` 的 tarball 约 49.95 MB。实际 tarball 解包后的 helper 已分别验证 `STATE 5 → Reminder` 与 `STATE 2 → Urgent`。
 
 ### 排版优化
 
@@ -36,6 +37,7 @@
 - **连续审批 409**：确认过时间线：在 DSH 界面点「允许一次」不会通知 helper，旧 helper 继续占 slot，新审批因此回退成普通通知。修复后用日志验证了 `CANCEL → RESULT cancelled`，随后新 helper 正常 `STATE 2 → urgent → SHOWN`。完整过程见 [事故记录](prototype/windows-approval-helper/INCIDENT-2026-12-19.md)。
 - **Windows 11 全屏隐私视图**：全屏下 `Urgent` 可能先显示「新的重要通知 / 查看通知」，点开后才有正文和按钮；这不是插件丢按钮。
 - **仍未定位的一次异常**：`16:24:23` 那次 helper 记录了 `STATE 2 / SCENARIO urgent / SHOWN`，Windows 通知平台也收到并投递了，但用户没有看到横幅，60 秒内也没有任何点击。这次与连续审批 409 不同，原因尚未确认；后续已增加 `SETTING`、`FOCUS`、`EXISTING` 等日志供再次复现时对比。
+- **helper 打包体积**：直接引用完整 `Microsoft.WindowsAppSDK` 元包会带入未使用的 WinUI / AI / ML / Search / Widgets，自包含输出约 232 MiB（520 个文件）；改为只引用 `Microsoft.WindowsAppSDK.Foundation` 后降到约 124 MiB（264 个文件），实际 `pnpm pack` tarball 为 49.95 MB，低于 npm 约 100 MB 的发布限制。已从生成的 tarball 解包并运行 helper，验证两种场景都正常。
 
 ## v1.1.0 - 2026-12-18
 
