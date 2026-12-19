@@ -146,6 +146,7 @@ dsh plugin --profile <你的 profile> add ./dsh-notify-hao
 - **全屏时的「查看通知」**：Windows 11 在全屏应用中使用 `Urgent` 时会先显示隐私视图「新的重要通知」+「查看通知」，不直接展示正文和「拒绝 / 允许一次」按钮；点「查看通知」后才是完整审批通知。这是 Windows 的系统行为。
 - **通知中的应用名与图标**：helper 通过 `AppNotificationManager.Register("DeepSeek Harness", dsh-icon.ico)` 给未打包应用注册显示名和图标，不再显示 `DshNotifyNativePrototype`。
 - **Windows 原生审批通知日志**：helper 每次运行把 `START`、`TIMEOUT`、`REGISTERED`、`SETTING`、`FOCUS`、`STATE`、`SCENARIO`、`EXISTING before-show/after-show`、`SHOWN`、`CANCEL`、`RESULT` 写入 `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log`（不记录标题和正文），超过 512KB 时轮换为 `.old`。`FOCUS` 是尽力而为的 WNF 专注状态诊断，`0` 表示未开启，查询失败也会记录。下次全屏下没看到横幅时，先看日志里有没有对应时间的 `START`，再看 `STATE`、`SCENARIO`、`SETTING` 和 `FOCUS`。
+- **连续审批丢失横幅事故记录**：2026-12-19 的真实时间线、根因、取消协议修复和验证日志见 [事故记录](prototype/windows-approval-helper/INCIDENT-2026-12-19.md)。它记录了一个与 Windows 随机抑制不同的确定性 409 回退问题；两者不要混淆。
 
 ## 🧩 设计与实现
 

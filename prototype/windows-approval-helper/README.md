@@ -2,6 +2,8 @@
 
 This is the Windows App SDK helper behind `dsh-notify-hao`'s approval notifications.
 
+The full cause-and-effect record of the 2026-12-19 consecutive-approval missed-banner bug — including the real timeline, wrong turn, root cause, cancel-protocol fix, and verification logs — is in [the incident record](INCIDENT-2026-12-19.md) (Chinese). Read it before changing the native slot or cancellation protocol.
+
 ## Runtime protocol
 
 The Host starts it as:
