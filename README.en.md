@@ -170,6 +170,7 @@ For anyone hacking on the code (exact details live in the source comments):
 
 ### v1.3.0 (2026-12-19)
 
+**Version note**: this release is `v1.3.0` as specified by the maintainer; `v1.2.0` / the `1.2.x` series was not released (skipped).
 
 #### Plugin improvements
 
