@@ -13,7 +13,7 @@ DshNotifyNativePrototype.exe --show
 and writes one JSON object to stdin:
 
 ```json
-{ "title": "…", "body": "…" }
+{ "title": "…", "body": "…", "timeoutSeconds": 60 }
 ```
 
 The helper registers `AppNotificationManager`, shows a Windows app notification with:
@@ -21,7 +21,9 @@ The helper registers `AppNotificationManager`, shows a Windows app notification 
 - 「拒绝」 → `decision=rejected`
 - 「允许一次」 → `decision=allowed-once`
 
-It prints `RESULT allowed-once` or `RESULT rejected` to stdout when a button is clicked, or `RESULT expired` after five minutes without an answer. Other notification clicks (the body) are ignored.
+It prints `RESULT allowed-once` or `RESULT rejected` to stdout when a button is clicked. With a positive `timeoutSeconds`, it waits that long and then removes the notification by tag/group (`dsh-approval` / `dsh-notify-hao`) and prints `RESULT expired`; `0` means it never closes the notification itself. Other notification clicks (the body) are ignored. The helper calls `MuteAudio()` so the plugin's own alert remains the only sound.
+
+Windows may still move a normal banner into the notification centre on its own schedule (about 10 seconds on the tested machine); `timeoutSeconds` controls when the notification is removed, not Windows's banner-collapse policy.
 
 The Host owns the `dsh-notify-hao` side: `lib/index.js` starts the helper on `POST /notify-hao/native-approval` and exposes `GET ?id=` for polling; `lib/client.js` turns the result into `PendingApproval.answer(...)`. A missing helper, a non-Windows host, or another native approval already occupying the single slot falls back to the ordinary browser `Notification`.
 

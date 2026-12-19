@@ -93,20 +93,20 @@
 
   | 模式 | 提示音 | 弹窗 | 弹窗显示时间 |
   |---|---|---|---|
-  | 离开模式 | 开 | 关 | 1 秒 |
-  | 始终模式 | 开 | 开 | 10 秒 |
+  | 离开模式 | 开 | 关 | 60 秒 |
+  | 始终模式 | 开 | 开 | 60 秒 |
 
 - 两种模式的设置各自保存，切换 `onlyWhenHidden` 只切换当前显示的那套，不会覆盖另一套
 - 声音开关控制当前模式是否播放提示音
 - 弹窗必须同时满足：当前模式的弹窗开关开启，且系统通知权限已授权（权限检查在 `showSystemNotification` 中进行）；权限被拒绝或被撤销时不得影响声音与标题提醒等其他开关
 - 弹窗显示时间只接受 `0` 或正整数：
   - `0` 表示插件不主动关闭系统通知
-  - 正整数表示在对应秒数后由插件调用 `Notification.close()`
+  - 正整数表示在对应秒数后由插件调用 `Notification.close()`；Windows 原生审批通知由 helper 到点调用 `RemoveByTagAndGroupAsync` 移除（tag `dsh-approval`，group `dsh-notify-hao`）
 - 当「启用弹窗通知」关闭时，弹窗显示时间输入框禁用并变灰
 - 普通弹窗是通过浏览器 `Notification` API 发出的系统通知，不是 DSH 内的自绘弹窗
 - Windows 的 `approval` 通知在原生 helper 可用且系统通知权限已授权时，改用 Windows App SDK 的交互式应用通知，带「拒绝」「允许一次」按钮。Host 路由 `/notify-hao/native-approval` 的 `POST {title, body, requestKey}` 启动 helper 并返回 `{id}`，`GET ?id=` 轮询状态；Client 收到 `allowed-once` 或 `rejected` 后调用当前 `pendingInteraction.answer(outcome)`。不另外做「取消」按钮；`cancelled` 仍来自 DSH 中止或外部审批通道
-- 原生 helper 是 `native/win-x64/DshNotifyNativePrototype.exe`（也可放 `prototype/windows-approval-helper` 的 Release 构建输出，或用 `DSH_NOTIFY_NATIVE_HELPER` 指定）。它用 `--show` 从 stdin 读 `{title, body}`，在 stdout 输出 `RESULT allowed-once|rejected|expired`，最长等待 5 分钟。同一时间只允许一个 native 审批：相同 `requestKey` 的重试复用 active job，其它并发审批返回 409 并由 Client 回退普通 `Notification`
-- 原生路径只在 helper 不可用、启动失败或 409 等情况下回退 `showSystemNotification`；`Notification.permission` 未授权时仍不弹。原生审批通知不受 `Notification.close()` 的弹窗显示时间约束（最多等 5 分钟），`popupSeconds` 只在回退的普通通知上生效
+- 原生 helper 是 `native/win-x64/DshNotifyNativePrototype.exe`（也可放 `prototype/windows-approval-helper` 的 Release 构建输出，或用 `DSH_NOTIFY_NATIVE_HELPER` 指定）。它用 `--show` 从 stdin 读 `{title, body, timeoutSeconds}`，在 stdout 输出 `RESULT allowed-once|rejected|expired`。`timeoutSeconds` 为 0 时不主动关闭；正整数时到点移除通知并输出 `RESULT expired`。同一时间只允许一个 native 审批：相同 `requestKey` 的重试复用 active job，其它并发审批返回 409 并由 Client 回退普通 `Notification`
+- 原生路径只在 helper 不可用、启动失败或 409 等情况下回退 `showSystemNotification`；`Notification.permission` 未授权时仍不弹。Windows 原生审批通知使用当前模式的 `popupSeconds`（通过 `timeoutSeconds` 传给 helper）；Windows 把横幅收进通知中心的时间由系统策略决定，`popupSeconds` 控制的是到点移除通知。
 - 点击系统通知会调用 `ctx.uiWorkspace.openSession(sessionId)` 打开对应会话，并保留原有宿主唤窗请求；`uiWorkspace` 必须保留在 Client 的 `inject` 和 `package.json` 的 `dsh.client.inject` 中
 - 系统通知标题在会话名前带类型图标：提问 `❓ `、需要审批/决策 `❗ `、任务完成 `✅ `；没有会话名时图标加在回退标题（「需要你的决策」/「任务完成」）前
 - 不要重新加入“只在页面隐藏/失焦时才弹窗”的限制；当前行为是窗口在前台时也按设置弹窗

@@ -6,6 +6,7 @@
 
 - 新增 Windows 原生审批通知 helper：`approval` 待审批请求会弹出带「拒绝」「允许一次」按钮的 Windows App SDK 交互通知；点击后通过 `PendingApproval.answer` 回写为 `rejected` 或 `allowed-once`，与 DSH 自己的审批卡共用同一个待处理对象。
 - 原生 helper 不可用、启动失败、非 Windows 或另一个原生审批正在等待时回退到普通系统通知；同一审批的重试会复用已启动的 helper，避免重复弹窗。
+- 离开模式与始终模式的默认「弹窗显示时间」都改为 60 秒。Windows 原生审批通知会把当前模式的弹窗时间传给 helper：到点按 tag/group 移除通知（0 表示不主动关闭）。Windows 自动将横幅收进通知中心的时间仍由系统决定。
 - 该功能尚未随 npm 包发布，验证时 helper 放在 profile 的 `native/win-x64` 中；`package.json` 版本号与 `files` 白名单尚未改动。
 
 ## v1.1.0 - 2026-12-18

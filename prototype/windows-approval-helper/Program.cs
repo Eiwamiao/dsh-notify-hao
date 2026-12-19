@@ -10,15 +10,19 @@ internal sealed class NotificationPayload
     public string Title { get; set; } = "";
 
     public string Body { get; set; } = "";
+
+    public int TimeoutSeconds { get; set; } = 60;
 }
 
 internal static class Program
 {
+    private const string NotificationTag = "dsh-approval";
+    private const string NotificationGroup = "dsh-notify-hao";
     private static readonly ManualResetEventSlim Activated = new(false);
     private static string? decision;
 
     [STAThread]
-    private static int Main(string[] args)
+    private static async Task<int> Main(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
 
@@ -43,9 +47,9 @@ internal static class Program
         }
 
         var title = payload.Title.Trim();
-        if (title.Length == 0)
+        if (title.Length == 0 || payload.TimeoutSeconds < 0)
         {
-            Console.Error.WriteLine("notification title is empty");
+            Console.Error.WriteLine("notification title is empty or timeout is negative");
             return 64;
         }
 
@@ -56,18 +60,34 @@ internal static class Program
             .AddText(title)
             .AddText(payload.Body)
             .AddButton(new AppNotificationButton("拒绝").AddArgument("decision", "rejected"))
-            .AddButton(new AppNotificationButton("允许一次").AddArgument("decision", "allowed-once"));
+            .AddButton(new AppNotificationButton("允许一次").AddArgument("decision", "allowed-once"))
+            .MuteAudio();
         if (AppNotificationBuilder.IsUrgentScenarioSupported())
         {
             builder.SetScenario(AppNotificationScenario.Urgent);
         }
-
-        AppNotificationManager.Default.Show(builder.BuildNotification());
+        var notification = builder.BuildNotification();
+        notification.Tag = NotificationTag;
+        notification.Group = NotificationGroup;
+        AppNotificationManager.Default.Show(notification);
         Console.WriteLine("SHOWN");
         Console.Out.Flush();
 
-        if (!Activated.Wait(TimeSpan.FromMinutes(5)))
+        var timeout = payload.TimeoutSeconds == 0 ? Timeout.InfiniteTimeSpan : TimeSpan.FromSeconds(payload.TimeoutSeconds);
+        if (!await Task.Run(() => Activated.Wait(timeout)))
         {
+            try
+            {
+                await AppNotificationManager.Default.RemoveByTagAndGroupAsync(NotificationTag, NotificationGroup);
+            }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine("could not remove expired notification: " + error.Message);
+                AppNotificationManager.Default.Unregister();
+                return 1;
+            }
+            var remaining = await AppNotificationManager.Default.GetAllAsync();
+            Console.WriteLine("REMAINING " + remaining.Count((item) => item.Tag == NotificationTag && item.Group == NotificationGroup));
             Console.WriteLine("RESULT expired");
             Console.Out.Flush();
             AppNotificationManager.Default.Unregister();
