@@ -1,56 +1,81 @@
-using System.Text.Encodings.Web;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Windows.AppNotifications;
 using Microsoft.Windows.AppNotifications.Builder;
 
 namespace DshNotifyNativePrototype;
 
+internal sealed class NotificationPayload
+{
+    public string Title { get; set; } = "";
+
+    public string Body { get; set; } = "";
+}
+
 internal static class Program
 {
-    private static readonly string ResultDirectory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "DshNotifyNativePrototype");
-    private static readonly string ActivationPath = Path.Combine(ResultDirectory, "activation.json");
     private static readonly ManualResetEventSlim Activated = new(false);
+    private static string? decision;
 
     [STAThread]
-    private static int Main()
+    private static int Main(string[] args)
     {
-        Console.OutputEncoding = System.Text.Encoding.UTF8;
-        Directory.CreateDirectory(ResultDirectory);
-        var testId = "approval-" + DateTimeOffset.Now.ToUnixTimeMilliseconds();
+        Console.OutputEncoding = Encoding.UTF8;
+
+        if (!args.Contains("--show", StringComparer.Ordinal))
+        {
+            Console.Error.WriteLine("usage: DshNotifyNativePrototype --show (JSON notification payload on stdin)");
+            return 64;
+        }
+
+        NotificationPayload payload;
+        try
+        {
+            using var reader = new StreamReader(Console.OpenStandardInput(), Encoding.UTF8);
+            payload = JsonSerializer.Deserialize<NotificationPayload>(
+                reader.ReadToEnd(),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new NotificationPayload();
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine("invalid notification payload: " + error.Message);
+            return 65;
+        }
+
+        var title = payload.Title.Trim();
+        if (title.Length == 0)
+        {
+            Console.Error.WriteLine("notification title is empty");
+            return 64;
+        }
 
         AppNotificationManager.Default.NotificationInvoked += OnNotificationInvoked;
         AppNotificationManager.Default.Register();
-        Console.WriteLine("REGISTERED");
-        Console.WriteLine("SETTING " + AppNotificationManager.Default.Setting);
 
         var builder = new AppNotificationBuilder()
-            .AddArgument("action", "approval")
-            .AddArgument("testId", testId)
-            .AddText("申请一个权限")
-            .AddText("允许本次操作使用 danger-full-access 权限：读取当前工作区外的目录信息（原型测试）")
+            .AddText(title)
+            .AddText(payload.Body)
             .AddButton(new AppNotificationButton("拒绝").AddArgument("decision", "rejected"))
             .AddButton(new AppNotificationButton("允许一次").AddArgument("decision", "allowed-once"));
-        Console.WriteLine("URGENT-SUPPORTED " + AppNotificationBuilder.IsUrgentScenarioSupported());
         if (AppNotificationBuilder.IsUrgentScenarioSupported())
         {
             builder.SetScenario(AppNotificationScenario.Urgent);
         }
-        var notification = builder.BuildNotification();
-        Console.WriteLine("PAYLOAD " + notification.Payload);
 
-        AppNotificationManager.Default.Show(notification);
-        Console.WriteLine("SHOWN " + testId);
+        AppNotificationManager.Default.Show(builder.BuildNotification());
+        Console.WriteLine("SHOWN");
         Console.Out.Flush();
 
         if (!Activated.Wait(TimeSpan.FromMinutes(5)))
         {
-            Console.WriteLine("TIMEOUT waiting for a notification button");
+            Console.WriteLine("RESULT expired");
+            Console.Out.Flush();
             AppNotificationManager.Default.Unregister();
             return 2;
         }
 
+        Console.WriteLine("RESULT " + decision);
+        Console.Out.Flush();
         AppNotificationManager.Default.Unregister();
         return 0;
     }
@@ -59,32 +84,16 @@ internal static class Program
         AppNotificationManager sender,
         AppNotificationActivatedEventArgs args)
     {
-        var decision = Extract(args.Argument, "decision");
-        var record = new
+        var value = Extract(args.Argument, "decision");
+        if (value is not ("allowed-once" or "rejected"))
         {
-            ReceivedAt = DateTimeOffset.Now.ToString("O"),
-            Argument = args.Argument,
-            Action = Extract(args.Argument, "action"),
-            TestId = Extract(args.Argument, "testId"),
-            Decision = decision,
-        };
-
-        Directory.CreateDirectory(ResultDirectory);
-        File.WriteAllText(
-            ActivationPath,
-            JsonSerializer.Serialize(record, new JsonSerializerOptions
-            {
-                WriteIndented = true,
-                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-            }));
-        Console.WriteLine("ACTIVATED " + args.Argument);
-        Console.WriteLine("DECISION " + decision);
-        Console.Out.Flush();
-
-        if (decision is "allowed-once" or "rejected")
-        {
-            Activated.Set();
+            Console.Error.WriteLine("ignored notification activation without a decision: " + args.Argument);
+            Console.Error.Flush();
+            return;
         }
+
+        decision = value;
+        Activated.Set();
     }
 
     private static string Extract(string? argument, string key)
