@@ -43,6 +43,7 @@
   - `package.json` 的 `description` 是中文默认简介；新增语言时两处一起维护
 - `docs/DETAIL.zh.md` / `docs/DETAIL.en.md`
   - DSH 插件详情页专用文档，与 GitHub README 独立；图片用相对路径的 Markdown 图片引用同目录文件
+  - 文档包含使用教程与「更新日志（最新）」，发版时与 README 的最新更新日志同步；顶部本地 SVG 徽章按钮用绝对 HTTPS 链接跳到 GitHub README 与完整 CHANGELOG
   - 详情文档与 `locale/*.json` 的 `meta.detail` 必须一起随 `package.json` 的 `files` 分发
 - `CHANGELOG.md` / `CHANGELOG.zh.md`
   - 英文、中文完整更新日志
