@@ -6,7 +6,7 @@
 
 - Added a Windows native approval-notification helper: an `approval` request shows a Windows App SDK interactive notification with 「拒绝」/「允许一次」 buttons; a click writes `rejected` or `allowed-once` back through `PendingApproval.answer`, sharing the same pending object as DSH's own approval card.
 - If the helper is missing, fails to start, the host is not Windows, or another native approval is already waiting, the Client falls back to the ordinary system notification. Retries for the same approval reuse the already-started helper so they do not show duplicates.
-- The default “Popup display time” is now 60 seconds for both away mode and always mode. Native Windows approval notifications pass the current mode's popup time to the helper, which removes the notification by tag/group when it expires (0 means it does not close it itself). Windows still decides when to move a banner into the notification centre.
+- The default “Popup display time” is now 60 seconds for both away mode and always mode. Native Windows approval notifications pass the current mode's popup time to the helper, which removes the notification by tag/group when it expires (0 means it does not close it itself). The approval notification uses the Reminder scenario so its banner stays on screen until handled or removed (tested at 60 seconds here); it no longer uses Urgent, so Windows may suppress it during Do Not Disturb or full-screen use.
 - Not in the npm package yet: the helper was verified from the profile's `native/win-x64`. `package.json`'s version and `files` list are unchanged.
 
 ## v1.1.0 - 2026-12-18
