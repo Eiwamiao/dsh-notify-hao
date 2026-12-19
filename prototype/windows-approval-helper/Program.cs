@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Runtime.InteropServices;
 using Microsoft.Windows.AppNotifications;
 using Microsoft.Windows.AppNotifications.Builder;
 
@@ -18,8 +19,12 @@ internal static class Program
 {
     private const string NotificationTag = "dsh-approval";
     private const string NotificationGroup = "dsh-notify-hao";
+    private const int QUNS_ACCEPTS_NOTIFICATIONS = 5;
     private static readonly ManualResetEventSlim Activated = new(false);
     private static string? decision;
+
+    [DllImport("shell32.dll")]
+    private static extern int SHQueryUserNotificationState(out int state);
 
     [STAThread]
     private static async Task<int> Main(string[] args)
@@ -62,9 +67,20 @@ internal static class Program
             .AddButton(new AppNotificationButton("拒绝").AddArgument("decision", "rejected"))
             .AddButton(new AppNotificationButton("允许一次").AddArgument("decision", "allowed-once"))
             .MuteAudio();
-        if (AppNotificationBuilder.IsUrgentScenarioSupported())
+        if (UseReminderScenario())
+        {
+            builder.SetScenario(AppNotificationScenario.Reminder);
+            Console.WriteLine("SCENARIO reminder");
+        }
+        else if (AppNotificationBuilder.IsUrgentScenarioSupported())
         {
             builder.SetScenario(AppNotificationScenario.Urgent);
+            Console.WriteLine("SCENARIO urgent");
+        }
+        else
+        {
+            builder.SetScenario(AppNotificationScenario.Reminder);
+            Console.WriteLine("SCENARIO reminder (Urgent unsupported)");
         }
         var notification = builder.BuildNotification();
         notification.Tag = NotificationTag;
@@ -98,6 +114,21 @@ internal static class Program
         Console.Out.Flush();
         AppNotificationManager.Default.Unregister();
         return 0;
+    }
+
+    private static bool UseReminderScenario()
+    {
+        try
+        {
+            var hr = SHQueryUserNotificationState(out var state);
+            Console.WriteLine("NOTIFICATION_STATE " + state);
+            if (hr != 0) return false;
+            return state == QUNS_ACCEPTS_NOTIFICATIONS;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private static void OnNotificationInvoked(
