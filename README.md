@@ -145,7 +145,7 @@ dsh plugin --profile <你的 profile> add ./dsh-notify-hao
 - **Windows 原生审批按钮（测试分支）**：Windows 上的 `approval` 请求在原生 helper 可用时改用 Windows App SDK 交互通知，带「拒绝」「允许一次」按钮，点击后直接回写 DSH 的同一个待审批请求。helper 缺失、不是 Windows 或另一个原生审批正在等待时回退普通系统通知。该功能尚未随 npm 包发布（测试分支的 helper 放在 profile 的 `native/win-x64` 中验证）。
 - **全屏时的「查看通知」**：Windows 11 在全屏应用中使用 `Urgent` 时会先显示隐私视图「新的重要通知」+「查看通知」，不直接展示正文和「拒绝 / 允许一次」按钮；点「查看通知」后才是完整审批通知。这是 Windows 的系统行为。
 - **通知中的应用名与图标**：helper 通过 `AppNotificationManager.Register("DeepSeek Harness", dsh-icon.ico)` 给未打包应用注册显示名和图标，不再显示 `DshNotifyNativePrototype`。
-- **Windows 原生审批通知日志**：helper 每次运行把 `START`、`TIMEOUT`、`REGISTERED`、`STATE`、`SCENARIO`、`SHOWN`、`RESULT` 写入 `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log`（不记录标题和正文），超过 512KB 时轮换为 `.old`。下次全屏下没看到横幅时，先看日志里有没有对应时间的 `START`，再看 `STATE` 和 `SCENARIO`。
+- **Windows 原生审批通知日志**：helper 每次运行把 `START`、`TIMEOUT`、`REGISTERED`、`SETTING`、`FOCUS`、`STATE`、`SCENARIO`、`EXISTING before-show/after-show`、`SHOWN`、`RESULT` 写入 `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log`（不记录标题和正文），超过 512KB 时轮换为 `.old`。`FOCUS` 是尽力而为的 WNF 专注状态诊断，`0` 表示未开启，查询失败也会记录。下次全屏下没看到横幅时，先看日志里有没有对应时间的 `START`，再看 `STATE`、`SCENARIO`、`SETTING` 和 `FOCUS`。
 
 ## 🧩 设计与实现
 

@@ -27,7 +27,7 @@ The helper queries `SHQueryUserNotificationState` before building the notificati
 
 Measured on the Bilibili desktop client: a genuinely full-screen window keeps the state at 2 for the whole session; state 5 appeared only when leaving full-screen. Do not try to test the full-screen path by waiting for state 5.
 
-Each run appends diagnostic lines (`START`, `TIMEOUT`, `REGISTERED`, `STATE`, `SCENARIO`, `SHOWN`, `ACTIVATION`, `RESULT`) to `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log`. The title and body are not logged. The file rotates to `.old` at 512 KB.
+Each run appends diagnostic lines (`START`, `TIMEOUT`, `REGISTERED`, `SETTING`, `FOCUS`, `STATE`, `SCENARIO`, `EXISTING before-show/after-show`, `SHOWN`, `ACTIVATION`, `RESULT`) to `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log`. The title and body are not logged. The file rotates to `.old` at 512 KB. `FOCUS` is a best-effort undocumented WNF Focus Assist read (`0` means off).
 
 In a full-screen app, Windows 11 shows the `Urgent` notification first as a privacy view: a 「新的重要通知」 row with a 「查看通知」 button, not the body or compact button row. Clicking it reveals the complete approval notification. This is Windows behaviour, not missing action buttons in the helper.
 

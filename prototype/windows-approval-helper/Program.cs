@@ -32,6 +32,15 @@ internal static class Program
     [DllImport("shell32.dll")]
     private static extern int SHQueryUserNotificationState(out int state);
 
+    [DllImport("ntdll.dll")]
+    private static extern int NtQueryWnfStateData(
+        ref ulong stateName,
+        IntPtr typeId,
+        IntPtr explicitScope,
+        out uint changeStamp,
+        byte[] buffer,
+        ref uint bufferSize);
+
     [STAThread]
     private static async Task<int> Main(string[] args)
     {
@@ -90,6 +99,15 @@ internal static class Program
             Log("REGISTERED default after-error");
             AppNotificationManager.Default.Register();
         }
+        try
+        {
+            Log("SETTING " + AppNotificationManager.Default.Setting);
+        }
+        catch (Exception error)
+        {
+            Log("SETTING query-exception " + error.Message);
+        }
+        LogFocusState();
 
         var builder = new AppNotificationBuilder()
             .AddText(title)
@@ -118,10 +136,28 @@ internal static class Program
         var notification = builder.BuildNotification();
         notification.Tag = NotificationTag;
         notification.Group = NotificationGroup;
+        try
+        {
+            var before = await AppNotificationManager.Default.GetAllAsync();
+            Log("EXISTING before-show=" + before.Count((item) => item.Tag == NotificationTag && item.Group == NotificationGroup));
+        }
+        catch (Exception error)
+        {
+            Log("EXISTING before-show-exception " + error.Message);
+        }
         AppNotificationManager.Default.Show(notification);
         Console.WriteLine("SHOWN");
         Console.Out.Flush();
         Log("SHOWN");
+        try
+        {
+            var after = await AppNotificationManager.Default.GetAllAsync();
+            Log("EXISTING after-show=" + after.Count((item) => item.Tag == NotificationTag && item.Group == NotificationGroup));
+        }
+        catch (Exception error)
+        {
+            Log("EXISTING after-show-exception " + error.Message);
+        }
 
         var timeout = payload.TimeoutSeconds == 0 ? Timeout.InfiniteTimeSpan : TimeSpan.FromSeconds(payload.TimeoutSeconds);
         if (!await Task.Run(() => Activated.Wait(timeout)))
@@ -187,6 +223,37 @@ internal static class Program
         Log("ACTIVATION decision=" + value);
         decision = value;
         Activated.Set();
+    }
+
+    private static void LogFocusState()
+    {
+        try
+        {
+            // WNF_SHEL_QUIETHOURS_ACTIVE_PROFILE_CHANGED. Best-effort diagnostic;
+            // this is not a documented API and must never affect the notification.
+            ulong stateName = 0x0d83063ea3bf1c75UL;
+            var buffer = new byte[4];
+            uint bufferSize = (uint)buffer.Length;
+            var status = NtQueryWnfStateData(
+                ref stateName,
+                IntPtr.Zero,
+                IntPtr.Zero,
+                out _,
+                buffer,
+                ref bufferSize);
+            if (status == 0 && bufferSize >= 4)
+            {
+                Log("FOCUS quietProfile=" + BitConverter.ToInt32(buffer, 0));
+            }
+            else
+            {
+                Log("FOCUS unavailable status=0x" + status.ToString("X8"));
+            }
+        }
+        catch (Exception error)
+        {
+            Log("FOCUS query-exception " + error.Message);
+        }
     }
 
     private static void Log(string message)
