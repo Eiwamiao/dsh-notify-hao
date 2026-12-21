@@ -1,4 +1,4 @@
-# 维护交接（2026-12-21，v1.4.0 已推送，待 npm 发布）
+# 维护交接（2026-12-21，v1.4.0 已发布）
 
 新对话开始前，先完整阅读：
 
@@ -9,14 +9,14 @@
 5. `package.json`
 6. `prototype/windows-approval-helper/INCIDENT-2026-12-19.md` — Windows 原生审批通知的完整事故记录
 
-## 当前状态（2026-12-21，v1.4.0 已推送，待 npm 发布）
+## 当前状态（2026-12-21，v1.4.0 已发布）
 
 - 仓库：`D:\Deepseek\notify-plugin\dsh-plugin-task-completion-notifications`
-- `main` 已到 v1.4.0（`5ac9769`，annotated tag `v1.4.0` 指向它），并已推送到 origin；上一版 v1.3.1 的 tag 仍指向 `3317f83`。npm latest 与 GitHub Release 仍是 1.3.1。用户已确认新版本为 `v1.4.0`，并明确要求**先不要录入插件市场**（尚未提交，也不要自动提交）。
+- `main` 已到 v1.4.0（`5ac9769`，annotated tag `v1.4.0` 指向它），并已推送到 origin；上一版 v1.3.1 的 tag 仍指向 `3317f83`。npm 的 `latest` 为 `1.4.0`（2026-12-21T05:54:18Z 发布，gitHead `c2ceb1d`），GitHub Release 已创建：https://github.com/Eiwamiao/dsh-notify-hao/releases/tag/v1.4.0 。用户明确要求**先不要录入插件市场**（尚未提交，也不要自动提交）。
 - 测试分支 `test/v1.4.0-prep` 已完全合并且本地已删除，远端没有 test 分支；准备提交 `64d3bdf` 与发布提交 `5ac9769` 都在 main 历史里。本次发布同步了新功能源码、helper 源码、`native/win-x64`（268 个文件）、v1.4.0 的中英文 CHANGELOG / README / 详情页 / 维护文档，并修复了 Host 未转发 `hideControls` 的发布前缺陷。
 - 打包验证（v1.4.0）：289 entries、52,727,724 字节（约 50.29 MiB）；原生目录 268 个文件、130,429,300 字节（约 124.4 MiB）。
-- 本机 desktop profile 的安装副本是手工同步的实验版，`lib/index.js` 仍缺 `hideControls` 转发；正式 1.4.0 发布后应走插件页更新，不要以 node_modules 作为发布源码。
-- 接下来：用户手动执行 `npm publish --registry=https://registry.npmjs.org/ --access public`；发布后核验 `npm view dsh-notify-hao@1.4.0 version` 与 dist-tags，再创建 GitHub Release v1.4.0（说明取 `CHANGELOG.zh.md` 对应版本去掉版本标题）。**本轮不录入插件市场。**
+- 本机 desktop profile 的安装副本是手工同步的实验版，`lib/index.js` 仍缺 `hideControls` 转发；1.4.0 已发布，可在插件页更新到正式包，不要以 node_modules 作为发布源码。
+- 发布已完成：用户手动 `npm publish`（首次因本地未登录返回 401/404，`npm login` 后重试成功），npm 上 `latest` 为 `1.4.0`；GitHub Release 已用同 tag 创建，正文取 `CHANGELOG.zh.md` 的 v1.4.0 条目（去掉版本标题）。**本轮不录入插件市场。**
 
 ## v1.3.1 已发布的主要内容
 
