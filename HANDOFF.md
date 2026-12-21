@@ -1,4 +1,4 @@
-# 维护交接（2026-12-21，v1.5.0 待发布）
+# 维护交接（2026-12-21，v1.5.0 已发布）
 
 新对话开始前，先完整阅读：
 
@@ -9,14 +9,13 @@
 5. `package.json`
 6. `prototype/windows-approval-helper/INCIDENT-2026-12-19.md` — Windows 原生审批通知的完整事故记录
 
-## 当前状态（2026-12-21，v1.5.0 待发布）
+## 当前状态（2026-12-21，v1.5.0 已发布）
 
 - 仓库：`D:\Deepseek\notify-plugin\dsh-plugin-task-completion-notifications`
-- `main` 仍为 v1.4.0（`0283d6d`；annotated tag `v1.4.0` 仍指向它），npm latest 为 `1.4.0`，GitHub Release v1.4.0 已存在。用户指定下一版为 **v1.5.0**。
-- 测试分支 `test/taskbar-badge` 已完成 v1.5.0 发布准备：`package.json` 已改为 `1.5.0`；中英文 README / CHANGELOG / 详情页、`AGENTS.md`、本文件与 helper README 均已同步。**尚未合并 main、尚未打 tag、尚未 push、尚未 npm publish、尚未创建 GitHub Release；不要录入插件市场。**
-- 下一步需用户明确同意后：把测试分支合并到 main → 提交并打 annotated tag `v1.5.0` → 推送 main 和 tag → 用户手动 `npm publish` → 等 npm 可查后创建 GitHub Release → 删除本地与 origin 的 `test/taskbar-badge`。
+- `main` 已到 v1.5.0（`1f231f4`，annotated tag `v1.5.0` 指向它），并已推送到 origin；npm 的 `latest` 为 `1.5.0`（`gitHead` `1f231f4b28c39b862d02c57698cf77d75cd8a708`）；GitHub Release 已创建：https://github.com/Eiwamiao/dsh-notify-hao/releases/tag/v1.5.0 （id `491412106`，名称 “v1.5.0 — 图标角标、窗口标题多选与通知历史清理”，2026-12-21T15:19:22Z 发布）。
+- 测试分支 `test/taskbar-badge` 已完全合并到 main 并删除；origin 没有 test 分支。准备提交 `1f231f4` 是 `v1.5.0` tag 指针对应的提交；发布后另有本 HANDOFF 记录提交。
 - 打包验证（v1.5.0）：289 entries、52,742,219 字节（约 50.30 MiB）；native/win-x64 268 个文件、130,432,720 字节（约 124.4 MiB）。
-- 本机 desktop profile 的安装副本是手工同步的实验代码，不能作为发布来源；最终以仓库和实际 tarball 为准。
+- 发布已完成：用户手动 `npm publish`；npm latest 为 `1.5.0`，GitHub Release 已用同 tag 创建，正文取 `CHANGELOG.zh.md` 的 v1.5.0 条目（去掉版本标题）。本机 desktop profile 的安装副本是手工同步的实验代码，不能作为发布来源。**本轮不录入插件市场。**
 
 ## v1.3.1 已发布的主要内容
 
@@ -33,7 +32,7 @@
 - helper 源码新增 `prototype/windows-approval-helper/OptionPreviewImage.cs`；`DshNotifyNativePrototype.csproj` 增加 `System.Drawing.Common` 8.0.0。
 - README / DETAIL 的教程已同步「弹窗内容丰富度」「弹窗个性化」与 Windows 原生通知的说明；设置页截图仍为 v1.3.1 的旧图（见「已知坑」）。
 
-## v1.5.0 准备内容
+## v1.5.0 发布内容
 
 - 详见 `CHANGELOG.zh.md` 的 v1.5.0 条目。新增图标角标提醒、窗口标题内容多选（DSH / 当前会话名 / 任务状态，最多两项，可选连接符）、历史通知从系统通知中心自动移除（默认关闭）；原生通知槽支持非审批通知按优先级替换；修复取消请求可能覆盖点击结果的问题。
 - Host 路由新增 `cancelAll` 与移除辅助逻辑；helper 新增 `RemoveAfterActivation` 与取消结果保护；Host 启动新 helper 前取消旧的非审批 helper 并等待其退出。
