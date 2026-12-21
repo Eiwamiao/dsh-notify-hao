@@ -1,4 +1,4 @@
-# 维护交接（2026-12-19，v1.3.1 发布后）
+# 维护交接（2026-12-21，v1.3.2 待确认发布）
 
 新对话开始前，先完整阅读：
 
@@ -9,14 +9,14 @@
 5. `package.json`
 6. `prototype/windows-approval-helper/INCIDENT-2026-12-19.md` — Windows 原生审批通知的完整事故记录
 
-## 当前状态
+## 当前状态（2026-12-21，v1.3.2 待确认发布）
 
 - 仓库：`D:\Deepseek\notify-plugin\dsh-plugin-task-completion-notifications`
-- 分支：`main`，已与 `origin/main` 同步，工作区干净；`v1.3.1` tag 指向 `3317f83`（Release v1.3.1），main 在 tag 之后只有本 HANDOFF 的文档更新
-- 最新发布：`dsh-notify-hao@1.3.1`，npm 的 `latest` 也是 `1.3.1`
-- GitHub Release：https://github.com/Eiwamiao/dsh-notify-hao/releases/tag/v1.3.1
-- 本机 desktop profile（`C:\Users\hxs\.dsh\profiles\desktop`）的依赖记录和已安装 package.json 版本仍是 `1.3.0`；此前为测试直接同步过安装副本里的 lib/client.js、README、native 等文件，但还没有走正式的插件页更新到 1.3.1
-- 发布包：287 个文件，tarball 52,392,037 字节（约 49.97 MiB）；`native/win-x64` 266 个文件（新增 dsh-reject.png、dsh-allow.png），`docs` 8 个、`locale` 2 个
+- `main` 仍是 v1.3.1 发布状态（`a18ecb6`，tag `v1.3.1` 指向 `3317f83`）；npm latest 与 GitHub Release 仍为 1.3.1。
+- 本次发布准备在本地测试分支 `test/v1.3.2-prep`：已同步本机验证过的新功能源码、helper 源码、`native/win-x64`（268 个文件）与 v1.3.2 的中英文 CHANGELOG / README / 详情页 / 维护文档，并修复 Host 未转发 `hideControls` 的发布前缺陷。**`package.json` 的 version 仍是 `1.3.1`，等待用户确认版本与发布。**
+- 打包验证（版本号仍 1.3.1 时）：289 entries、52,727,403 字节（约 50.29 MiB）；原生目录 268 个文件、130,429,300 字节（约 124.4 MiB）。
+- 本机 desktop profile 的安装副本是手工同步的实验版，`lib/index.js` 仍缺 `hideControls` 转发；正式 1.3.2 发布后应走插件页更新，不要以 node_modules 作为发布源码。
+- 确认 v1.3.2 后：改 `package.json` 的 version 为 `1.3.2` → `node --check` / 重新 `pnpm pack` → commit → 合并 main（保留历史不 squash）→ `git tag v1.3.2` → push main + tag → 用户手动 `npm publish` 并核验 → 创建 GitHub Release v1.3.2 → 删除本地和 origin 的 `test/v1.3.2-prep`。
 
 ## v1.3.1 已发布的主要内容
 
@@ -25,6 +25,13 @@
 - 相关规范写在 AGENTS.md 的「插件详情页约定」；实现函数在 `lib/client.js` 的 `installPluginDetailScrollReset` 与 `installPluginDetailJumpLinks`。
 - README 的过时升级说明已修正（当前流程：左侧栏「插件」→ 点击本插件 → 「更新到 <版本>」），安装示例统一到 1.3.1；README/CHANGELOG 的 v1.3.0 条目补了「1.2.x 跳过」说明。
 - 交付物：`locale/zh.json`、`locale/en.json`、`docs/DETAIL.*.md`、`docs/btn-*.svg`、`native/win-x64/dsh-{reject,allow}.png`；`package.json` 的 `files` 已含 `locale`、`docs`。
+
+## v1.3.2 准备内容
+
+- 详见 `CHANGELOG.zh.md` 的 v1.3.2 条目：弹窗内容丰富度（简约 / 丰富）、弹窗个性化（四类通知 × 隐藏内容 / 隐藏交互框）、Windows 原生提问选项图片预览与取消、Windows 任务完成回复输入框、helper 新增 `System.Drawing.Common` 与 268 文件构建。
+- 发布前修复：Host 需要把 `hideControls` 写入 helper 输入；`lib/index.js` 已加 `const hideControls = input?.hideControls === true` 与 `if (hideControls) helperInput.hideControls = true`。
+- helper 源码新增 `prototype/windows-approval-helper/OptionPreviewImage.cs`；`DshNotifyNativePrototype.csproj` 增加 `System.Drawing.Common` 8.0.0。
+- README / DETAIL 的教程已同步「弹窗内容丰富度」「弹窗个性化」与 Windows 原生通知的说明；设置页截图仍为 v1.3.1 的旧图（见「已知坑」）。
 
 ## 下一版更新流程
 
@@ -50,10 +57,14 @@
 - 改本机已安装副本时注意 pnpm 硬链接：先删目标文件再复制，避免原地写改到 pnpm store 的文件。
 - Windows 全屏审批仍有未定位的一次异常；详见事故记录与 README「遇到的问题与解决」。全屏实测状态是 2，`Urgent` 可能先进入「新的重要通知 / 查看通知」隐私视图，约 10 秒后收进通知中心。
 - 测试全屏时不要用 CUA 操作窗口；直接启动 helper 不会播放插件提示音。
-- helper 构建只引用 `Microsoft.WindowsAppSDK.Foundation` 2.7.2；改 helper 必须 `dotnet build` 后整体替换 `native/win-x64`（现 266 个文件），不能只换 exe。
+- helper 构建引用 `Microsoft.WindowsAppSDK.Foundation` 2.7.2 和 `System.Drawing.Common` 8.0.0；改 helper 必须 `dotnet build` 后整体替换 `native/win-x64`（现 268 个文件），不能只换 exe。
+- v1.3.2 的 `hideControls` 必须由 Host 转发给 helper；`hidePlanReviewControls` 目前没有通知内交互可隐藏，暂不改变显示。
+- 提问预览 PNG 写在 `%LOCALAPPDATA%\dsh-notify-hao\question-preview-<pid>.png`，历史文件目前不清理。
+- README 顶部设置页截图仍是 v1.3.1 的旧图，待有空重拍；文字说明与 v1.3.2 功能已同步。
 
 ## 参考提交
 
+- 发布准备提交：`test/v1.3.2-prep` 的 “Prepare v1.3.2 notification personalization release”（hash 见 `git log`；等待版本确认）。
 - `4420df6` — Add approval button icons and detail scroll reset
 - `148e240` — Add localized plugin details and dedicated detail docs
 - `c773e1c` — Expand plugin detail docs with usage guide and changelog

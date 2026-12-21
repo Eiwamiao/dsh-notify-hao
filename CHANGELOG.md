@@ -2,6 +2,39 @@
 
 [中文](CHANGELOG.zh.md)
 
+## v1.3.2 - 2026-12-21
+
+### Plugin improvements
+
+- Added the “Notification richness” setting: the former “Use image preview for questions” now offers “Simple / Rich”. In Simple mode, question notifications show only the alert type and a generic prompt; in Rich mode, Windows shows an image preview of the question's options. Rich is the default; when the native path is unavailable, the plugin falls back to an ordinary text notification.
+- Added native Windows question notifications: numbered option cards show the first question's first 20 choices (up to two lines each with an ellipsis; the body is capped at four lines and gets an ellipsis when longer, and the option image shrinks to the remaining space). The notification is a read-only preview and cannot answer from the toast. Clicking the notification or the “返回 DSH 选择答案” button returns to DSH and opens that conversation; the toast disappears automatically once the question is answered or withdrawn in DSH.
+- Added a reply box to Windows task-completion notifications: type a reply and click “发送” to send it as a new user message to that conversation without stealing focus; clicking the notification body returns to DSH and opens that conversation. Completion notifications from sub-agents, and those with controls hidden, still use an ordinary system notification.
+- Added “Popup personalization”: with “Enable popup personalization” on, each of Approval, Question, Plan review, and Task completion can independently set “Hide content” and “Hide controls”. Hiding content switches to a generic title and prompt; hiding controls removes the buttons, the reply box, or the question's return button from the notification, while clicking the notification can still return to DSH. Plan review currently has no in-notification controls, so Hide controls does not change its display yet. Once “Enable popup personalization” is on, question notifications are controlled by these two toggles instead of “Notification richness”.
+- The “拒绝” / “允许一次” buttons, cancellation protocol, and single-slot fallback of approval notifications are unchanged. The Windows native helper now serves approval, question-preview, and completion-reply notifications from one binary and one native notification slot.
+
+### Layout improvements
+
+- **Plugin layout improvements**: Added a “Popup personalization” group to Settings — an “Enable popup personalization” switch at the top and four rows for Approval, Question, Plan review, and Task completion below it, each with two independent buttons, “Hide content” and “Hide controls”, on the right. While the master switch is off, those four rows fade and their buttons are disabled; turning it on restores them.
+- Replaced the “Use image preview for questions” row with “Notification richness”, using a shared-track “Simple / Rich” segmented control on the right of the row. The selected option is highlighted, and the caption below switches between “Simple: shows only the type of agent notification” and “Rich: shows richer notification content, closer to Codex-style alerts”. The row fades when disabled by “Enable popup personalization”.
+- Updated the related copy: “Simplification” → “Popup personalization” and “Enable detailed simplification controls” → “Enable popup personalization”, with the descriptions and both language dictionaries kept in sync.
+
+### Bug fixes
+
+- None.
+
+### GitHub interface updates
+
+- Updated both READMEs and the plugin detail page's usage guide with Notification richness, Popup personalization, native Windows question previews, and the task-completion reply box; also refreshed the install-version examples.
+- Added v1.3.2 entries to both READMEs, both full changelogs, and the plugin detail changelog; updated `HANDOFF.md`, `AGENTS.md`, and the helper README for the new settings and native notification protocol.
+
+### Problems encountered and how they were resolved
+
+- **Styles not taking effect**: The new style rules were added, but the `css` map was missing the new class names, so the page appeared unchanged. After filling in the map, the Simple / Rich segmented control and the independent button styles finally applied.
+- **Layout feedback**: The hide buttons for the four notification types were first built as one shared track, then changed to two independent buttons; Simple / Rich first sat below the title and was later moved to the right of the row. This release describes the final layout.
+- **Question notification approach**: We first implemented option buttons inside the native notification that answered directly, then removed that on request and replaced it with a read-only option image preview. Clicking the notification or “返回 DSH 选择答案” only returns to DSH; it never answers the pending interaction from the toast.
+- **Hide controls not forwarded**: A pre-release check found that the Host omitted `hideControls` when building the helper payload, so “Hide controls” did not affect question notifications. It is now forwarded, and the helper omits the “返回 DSH 选择答案” button when the flag is set.
+- **Toast body and option-image height limits**: A Windows toast body is capped at roughly four lines. The helper shrinks its option-image budget according to an estimated body line count; when the body exceeds four lines it breaks the text into four lines with an ellipsis and shows only the top half of the first option card. The line count is estimated (about 22 CJK characters per line), not measured by the system's exact layout.
+
 ## v1.3.1 - 2026-12-19
 
 ### Plugin improvements

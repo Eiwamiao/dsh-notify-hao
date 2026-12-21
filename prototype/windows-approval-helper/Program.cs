@@ -13,6 +13,16 @@ internal sealed class NotificationPayload
     public string Body { get; set; } = "";
 
     public int TimeoutSeconds { get; set; } = 60;
+
+    // A non-null array selects the question-preview notification. Empty means
+    // the question has no options; the array itself still selects preview mode.
+    public string[]? Choices { get; set; }
+
+    // Completion notifications: show a text box and send it as a new conversation message.
+    public bool Reply { get; set; }
+
+    // Per-type simplification: hide the question's return button (the body click still opens DSH).
+    public bool HideControls { get; set; }
 }
 
 internal static class Program
@@ -28,6 +38,10 @@ internal static class Program
         "dsh-notify-hao",
         "native-approval.log");
     private static string? decision;
+    private static bool questionPreviewMode;
+    private static bool opened;
+    private static bool replyMode;
+    private static string? replyText;
 
     [DllImport("shell32.dll")]
     private static extern int SHQueryUserNotificationState(out int state);
@@ -75,6 +89,18 @@ internal static class Program
             return 64;
         }
         Log("TIMEOUT " + payload.TimeoutSeconds);
+
+        var choices = payload.Choices ?? Array.Empty<string>();
+        if (choices.Length > 50 || choices.Any((choice) =>
+                string.IsNullOrWhiteSpace(choice) || choice.Length > 200))
+        {
+            Console.Error.WriteLine("notification choices must be at most fifty non-empty labels");
+            return 64;
+        }
+        questionPreviewMode = payload.Choices != null;
+        if (questionPreviewMode) Log("PREVIEW " + choices.Length);
+        replyMode = payload.Reply;
+        if (replyMode) Log("REPLY_MODE");
 
         _ = Task.Run(() =>
         {
@@ -128,34 +154,70 @@ internal static class Program
         }
         LogFocusState();
 
-        var rejectButton = new AppNotificationButton("拒绝")
-            .AddArgument("decision", "rejected");
-        var allowButton = new AppNotificationButton("允许一次")
-            .AddArgument("decision", "allowed-once");
-        var rejectIconPath = Path.Combine(AppContext.BaseDirectory, "dsh-reject.png");
-        var allowIconPath = Path.Combine(AppContext.BaseDirectory, "dsh-allow.png");
-        if (File.Exists(rejectIconPath) && File.Exists(allowIconPath))
+        var shownBody = questionPreviewMode ? OptionPreviewImage.FitBodyForToast(payload.Body) : payload.Body;
+        if (!string.Equals(shownBody, payload.Body, StringComparison.Ordinal)) Log("BODY_ELLIPSIZED");
+        var builder = new AppNotificationBuilder()
+            .AddText(title)
+            .AddText(shownBody)
+            .MuteAudio();
+        if (questionPreviewMode)
         {
-            // Windows switches the whole action row to icon buttons, so either every button
-            // gets an icon or none of them does.
-            rejectButton.SetIcon(new Uri(rejectIconPath));
-            allowButton.SetIcon(new Uri(allowIconPath));
+            if (choices.Length > 0)
+            {
+                try
+                {
+                    var previewPath = OptionPreviewImage.Render(choices, payload.Body, Path.GetDirectoryName(LogPath)!);
+                    builder.SetInlineImage(new Uri(previewPath));
+                    Log("PREVIEW_IMAGE " + previewPath);
+                }
+                catch (Exception error)
+                {
+                    Log("PREVIEW_IMAGE error " + error.Message);
+                    Console.Error.WriteLine("could not render question preview image: " + error.Message);
+                    var optionLines = string.Join("\n", choices.Select((choice, index) => (index + 1) + ". " + choice.Trim()));
+                    builder.AddText(optionLines, new AppNotificationTextProperties().SetMaxLines(3));
+                }
+            }
+            if (!payload.HideControls)
+            {
+                builder.AddButton(new AppNotificationButton("返回 DSH 选择答案")
+                    .AddArgument("action", "open"));
+            }
+        }
+        else if (replyMode)
+        {
+            builder.AddTextBox("reply", "给 DSH 的会话回复…", "回复");
+            builder.AddButton(new AppNotificationButton("发送")
+                .AddArgument("action", "send")
+                .SetInputId("reply"));
         }
         else
         {
-            Console.Error.WriteLine("button icons are missing; using text-only buttons");
+            var rejectButton = new AppNotificationButton("拒绝")
+                .AddArgument("decision", "rejected");
+            var allowButton = new AppNotificationButton("允许一次")
+                .AddArgument("decision", "allowed-once");
+            var rejectIconPath = Path.Combine(AppContext.BaseDirectory, "dsh-reject.png");
+            var allowIconPath = Path.Combine(AppContext.BaseDirectory, "dsh-allow.png");
+            if (File.Exists(rejectIconPath) && File.Exists(allowIconPath))
+            {
+                // Windows switches the whole action row to icon buttons, so either every button
+                // gets an icon or none of them does.
+                rejectButton.SetIcon(new Uri(rejectIconPath));
+                allowButton.SetIcon(new Uri(allowIconPath));
+            }
+            else
+            {
+                Console.Error.WriteLine("button icons are missing; using text-only buttons");
+            }
+            if (AppNotificationButton.IsButtonStyleSupported())
+            {
+                rejectButton.SetButtonStyle(AppNotificationButtonStyle.Critical);
+                allowButton.SetButtonStyle(AppNotificationButtonStyle.Success);
+            }
+            builder.AddButton(rejectButton);
+            builder.AddButton(allowButton);
         }
-        if (AppNotificationButton.IsButtonStyleSupported())
-        {
-            rejectButton.SetButtonStyle(AppNotificationButtonStyle.Critical);
-            allowButton.SetButtonStyle(AppNotificationButtonStyle.Success);
-        }
-        var builder = new AppNotificationBuilder()
-            .AddText(title)
-            .AddText(payload.Body)
-            .AddButton(rejectButton)
-            .AddButton(allowButton)
-            .MuteAudio();
         if (UseReminderScenario())
         {
             builder.SetScenario(AppNotificationScenario.Reminder);
@@ -244,6 +306,24 @@ internal static class Program
             return 0;
         }
 
+        if (replyText != null)
+        {
+            Console.WriteLine("RESULT reply " + Convert.ToBase64String(Encoding.UTF8.GetBytes(replyText)));
+            Console.Out.Flush();
+            Log("RESULT reply length=" + replyText.Length);
+            AppNotificationManager.Default.Unregister();
+            return 0;
+        }
+
+        if (opened)
+        {
+            Console.WriteLine("RESULT opened");
+            Console.Out.Flush();
+            Log("RESULT opened");
+            AppNotificationManager.Default.Unregister();
+            return 0;
+        }
+
         Console.WriteLine("RESULT " + decision);
         Console.Out.Flush();
         Log("RESULT " + decision);
@@ -272,6 +352,38 @@ internal static class Program
         AppNotificationManager sender,
         AppNotificationActivatedEventArgs args)
     {
+        if (questionPreviewMode)
+        {
+            // Both the body and the 「返回 DSH 选择答案」 button open DSH. No answer
+            // is collected or sent from this notification.
+            Log("ACTIVATION open");
+            opened = true;
+            Activated.Set();
+            return;
+        }
+
+        if (replyMode)
+        {
+            if (Extract(args.Argument, "action") == "send")
+            {
+                var text = "";
+                if (args.UserInput.TryGetValue("reply", out var inputValue)) text = inputValue;
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    Log("ACTIVATION reply length=" + text.Length);
+                    replyText = text.Trim();
+                    Activated.Set();
+                    return;
+                }
+                Log("ACTIVATION empty-reply");
+                return;
+            }
+            Log("ACTIVATION open");
+            opened = true;
+            Activated.Set();
+            return;
+        }
+
         var value = Extract(args.Argument, "decision");
         if (value is not ("allowed-once" or "rejected"))
         {

@@ -5,14 +5,41 @@
 1. Open **Settings → Notifications** (between “General” and “Models”).
 2. Choose when to be reminded: with “Only when you are away from the page” on, reminders appear only while the page is hidden or unfocused; with it off, the current mode applies all the time. Away mode and always mode each save their own sounds, popups, and popup display time.
 3. Sounds: in the “Sounds” card, turn on “Enable sound” for the current mode, set the volume, and pick a sound for approvals, questions, and completion. Use “Preview” to listen; pick “None” to silence one trigger.
-4. Popups: in the “Popups” card, turn on “Enable popup notifications” for the current mode and set “Popup display time” (0 means the plugin never closes it). The first enable asks for OS notification permission; on Windows, approval requests use the native interactive notification with 「拒绝」/「允许一次」 buttons when the helper is available.
-5. Custom sounds: add up to three under “Other”. Supported formats are mp3 / wav / ogg / m4a / flac; each file must be at most 3 MB and 0.15–15 seconds long, and may not be silent. Added sounds become available in the sound pickers above.
-6. More options: the same “Other” card has sub-agent alerts, window title alerts, repeat interval, quiet hours, and automatic update checks.
-7. To stop all notifications, disable this plugin on the DSH **Plugins** page; to silence just one kind, use its own switch.
+4. Popups: in the “Popups” card, turn on “Enable popup notifications” for the current mode and set “Popup display time” (0 means the plugin never closes it). The first enable asks for OS notification permission; on Windows, approval requests use the native interactive notification with 「拒绝」/「允许一次」 buttons and completion notifications include a reply box when the helper is available.
+5. Choose “Notification richness”: “Simple” shows only the alert type and a generic prompt; “Rich” (the default) shows the option-image preview for questions on Windows. The completion reply box is independent of this setting.
+6. Popup personalization: turn on “Enable popup personalization”, then set “Hide content” and “Hide controls” separately for approval, question, plan review, and completion notifications; the rows are disabled while the master switch is off.
+7. Custom sounds: add up to three under “Other”. Supported formats are mp3 / wav / ogg / m4a / flac; each file must be at most 3 MB and 0.15–15 seconds long, and may not be silent. Added sounds become available in the sound pickers above.
+8. More options: the same “Other” card has sub-agent alerts, window title alerts, repeat interval, quiet hours, and automatic update checks.
+9. To stop all notifications, disable this plugin on the DSH **Plugins** page; to silence just one kind, use its own switch.
 
 Clicking a system notification returns to the window and opens that conversation. To install or update, add `dsh-notify-hao@<version>` under **Plugins**; when a newer version exists, click **Update to <version>** on this plugin's page.
 
 ## Changelog
+
+### v1.3.2 - 2026-12-21
+
+#### Plugin improvements
+
+- Added the “Notification richness” setting: the former “Use image preview for questions” now offers “Simple / Rich”. In Simple mode, question notifications show only the alert type and a generic prompt; in Rich mode, Windows shows an image preview of the question's options. Rich is the default; when the native path is unavailable, the plugin falls back to an ordinary text notification.
+- Added native Windows question notifications: numbered option cards show the first question's first 20 choices (up to two lines each with an ellipsis; the body is capped at four lines and gets an ellipsis when longer, and the option image shrinks to the remaining space). The notification is a read-only preview and cannot answer from the toast. Clicking the notification or the “返回 DSH 选择答案” button returns to DSH and opens that conversation; the toast disappears automatically once the question is answered or withdrawn in DSH.
+- Added a reply box to Windows task-completion notifications: type a reply and click “发送” to send it as a new user message to that conversation without stealing focus; clicking the notification body returns to DSH and opens that conversation. Completion notifications from sub-agents, and those with controls hidden, still use an ordinary system notification.
+- Added “Popup personalization”: with “Enable popup personalization” on, each of Approval, Question, Plan review, and Task completion can independently set “Hide content” and “Hide controls”. Hiding content switches to a generic title and prompt; hiding controls removes the buttons, the reply box, or the question's return button from the notification, while clicking the notification can still return to DSH. Plan review currently has no in-notification controls, so Hide controls does not change its display yet. Once “Enable popup personalization” is on, question notifications are controlled by these two toggles instead of “Notification richness”.
+- The “拒绝” / “允许一次” buttons, cancellation protocol, and single-slot fallback of approval notifications are unchanged. The Windows native helper now serves approval, question-preview, and completion-reply notifications from one binary and one native notification slot.
+
+#### Layout improvements
+
+- **Plugin layout improvements**: Added a “Popup personalization” group to Settings — an “Enable popup personalization” switch at the top and four rows for Approval, Question, Plan review, and Task completion below it, each with two independent buttons, “Hide content” and “Hide controls”, on the right. While the master switch is off, those four rows fade and their buttons are disabled; turning it on restores them.
+- Replaced the “Use image preview for questions” row with “Notification richness”, using a shared-track “Simple / Rich” segmented control on the right of the row. The selected option is highlighted, and the caption below switches between “Simple: shows only the type of agent notification” and “Rich: shows richer notification content, closer to Codex-style alerts”. The row fades when disabled by “Enable popup personalization”.
+- Updated the related copy: “Simplification” → “Popup personalization” and “Enable detailed simplification controls” → “Enable popup personalization”, with the descriptions and both language dictionaries kept in sync.
+
+#### Bug fixes
+
+- None.
+
+#### GitHub interface updates
+
+- Updated both READMEs and the plugin detail page's usage guide with Notification richness, Popup personalization, native Windows question previews, and the task-completion reply box; also refreshed the install-version examples.
+- Added v1.3.2 entries to both READMEs, both full changelogs, and the plugin detail changelog; updated `HANDOFF.md`, `AGENTS.md`, and the helper README for the new settings and native notification protocol.
 
 ### v1.3.1 - 2026-12-19
 
