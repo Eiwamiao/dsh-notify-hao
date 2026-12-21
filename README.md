@@ -27,7 +27,7 @@
 （带上版本号，否则发布不满 24 小时的版本会被 pnpm 的 `minimumReleaseAge` 解析回上一版）
 
 ```
-dsh-notify-hao@1.3.2
+dsh-notify-hao@1.4.0
 ```
 
 ---
@@ -81,7 +81,7 @@ DSH 的状态提示只有视觉——状态点、侧栏标记。你一切到别�
 2. 在输入框粘贴包名**和版本号**（本插件已发布在 [npm](https://www.npmjs.com/package/dsh-notify-hao)）：
 
    ```
-   dsh-notify-hao@1.3.2
+   dsh-notify-hao@1.4.0
    ```
 
    版本号不要省：pnpm 的 `minimumReleaseAge` 策略会把刚发布不到 24 小时的版本挡在外面，只写包名会解析回上一个版本。想看最新版本号可到 [npm](https://www.npmjs.com/package/dsh-notify-hao?activeTab=versions) 查。
@@ -106,13 +106,13 @@ DSH 的状态提示只有视觉——状态点、侧栏标记。你一切到别�
 **命令行** —— 对你实际使用的 profile 一条命令：
 
 ```sh
-dsh plugin --profile <你的 profile> add dsh-notify-hao@1.3.2
+dsh plugin --profile <你的 profile> add dsh-notify-hao@1.4.0
 ```
 
 **本地 tarball** —— 在包目录运行 `pnpm pack` 生成 `.tgz`，用它**在磁盘上的路径**安装：
 
 ```sh
-dsh plugin --profile <你的 profile> add ./dsh-notify-hao-1.3.2.tgz
+dsh plugin --profile <你的 profile> add ./dsh-notify-hao-1.4.0.tgz
 ```
 
 （`dsh plugin add` 把参数原样交给包管理器，所以要给本地文件路径，不能填下载地址。）
@@ -123,7 +123,7 @@ dsh plugin --profile <你的 profile> add ./dsh-notify-hao-1.3.2.tgz
 dsh plugin --profile <你的 profile> add ./dsh-notify-hao
 ```
 
-**手工编辑** —— 在 profile 的 `package.json` 的 `dependencies` 加 `"dsh-notify-hao": "1.3.2"`，在 `dsh.profile.bundles` 追加 `"dsh-notify-hao"`，然后在 profile 目录跑一次包安装（如 `pnpm install`）把依赖装进 `node_modules`。
+**手工编辑** —— 在 profile 的 `package.json` 的 `dependencies` 加 `"dsh-notify-hao": "1.4.0"`，在 `dsh.profile.bundles` 追加 `"dsh-notify-hao"`，然后在 profile 目录跑一次包安装（如 `pnpm install`）把依赖装进 `node_modules`。
 
 命令行方式会自动写入 `dsh.profile.bundles` 并装好依赖，无需手工编辑。包内直接带预构建产物、不声明任何生命周期脚本，安装过程不执行构建脚本。安装后**重启 DSH**（日常升级仅客户端改动时，可热更生效）。
 
@@ -171,7 +171,9 @@ dsh plugin --profile <你的 profile> add ./dsh-notify-hao
 
 ## 📜 更新日志（最新） [![查看全部更新日志](https://img.shields.io/badge/%E6%9F%A5%E7%9C%8B%E5%85%A8%E9%83%A8%E6%9B%B4%E6%96%B0%E6%97%A5%E5%BF%97-6b7280)](CHANGELOG.zh.md)
 
-### v1.3.2（2026-12-21）
+### v1.4.0（2026-12-21）
+
+**版本号说明**：本版按发布者指定直接发布 `v1.4.0`，`1.3.2`–`1.3.9` 未发布（跳过）。
 
 #### 插件优化
 
@@ -194,7 +196,7 @@ dsh plugin --profile <你的 profile> add ./dsh-notify-hao
 #### github界面更新
 
 - 中英文 README 与插件详情页的使用教程补充「弹窗内容丰富度」「弹窗个性化」、Windows 原生提问选项预览和任务完成回复输入框的说明，并同步更新安装版本示例。
-- 中英文 README、完整 CHANGELOG 与插件详情页更新日志新增 v1.3.2 条目；`HANDOFF.md`、`AGENTS.md` 与 helper 说明同步记录新设置和原生通知协议。
+- 中英文 README、完整 CHANGELOG 与插件详情页更新日志新增 v1.4.0 条目；`HANDOFF.md`、`AGENTS.md` 与 helper 说明同步记录新设置和原生通知协议。
 
 #### 遇到的问题与解决
 

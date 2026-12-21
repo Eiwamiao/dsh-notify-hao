@@ -122,7 +122,7 @@
 - 「弹窗个性化」区域由 `complexityControl`（默认 false）总开关控制，下面四类通知（审批/提问/计划审阅/任务完成）各有 `hide{Type}Content`、`hide{Type}Controls` 两个按钮（默认 false，独立 `<button aria-pressed>`）。总开关关闭时四行整行变淡且按钮禁用；开启后：隐藏内容改用通用标题/提示（提问不发送选项），隐藏交互框隐藏通知内按钮/输入框/提问返回按钮（审批和完成回退到无按钮的普通系统通知，提问仍显示图片预览但不加返回按钮，点击通知仍回 DSH）。计划审阅当前没有通知内交互，`hidePlanReviewControls` 暂不改变显示。
 - Windows 原生提问预览：Client 把第一个问题的前 20 个非空选项 label 通过 `choices` 交给 helper（空数组也进入预览模式）；helper 用 `System.Drawing.Common` 画带序号和圆角卡片的 PNG 并 `SetInlineImage`，每项最多两行、超出省略。正文按每行约 22 个汉字估算、最多四行，`FitBodyForToast` 手动截断并在第 4 行末加省略号；正文超过 4 行时图片只画第一张选项卡上半截。预览只读：点击通知或「返回 DSH 选择答案」只回 DSH，不在通知内作答。`hideControls: true` 时不加返回按钮；`hideQuestionContent` 时 Client 发 `choices: []` 并把标题/正文换为通用提示；在 DSH 提交/撤销问题后由 pending 列表差集 `releaseNativeQuestion` POST cancel，helper 清理并返回 `RESULT cancelled`。预览 PNG 写在 `%LOCALAPPDATA%\dsh-notify-hao\question-preview-<pid>.png`，历史文件目前不清理。
 - Windows 任务完成回复：非子智能体且 `hideCompletionControls` 不为 true 时，Client 用 `reply: true` 启动原生 helper；helper 加输入框 `reply` 与「发送」按钮，非空文本以 `RESULT reply <base64 UTF-8>` 返回，Host 在 GET 响应中带回 `reply`，Client 通过 `ctx.sessions.scope(sessionId)` 的 conversation `send(reply)` 作为新用户消息发送（不聚焦、不调用 `answer`）。点击通知正文发 `RESULT opened` 回 DSH。helper 不可用、槽被占用、非 Windows 或权限未授权时回退普通系统通知（无输入框）。
-- helper 打包：csproj 引用 `Microsoft.WindowsAppSDK.Foundation` 2.7.2（不引用完整 `Microsoft.WindowsAppSDK` 元包，避免多出未用的 WinUI/AI/ML/Search/Widgets）和 `System.Drawing.Common` 8.0.0；构建输出约 124.4 MiB / 268 个文件。完整 Release 构建输出放在仓库 `native/win-x64` 并列入 `package.json` 的 `files`；修改 Program/csproj/图标后要重新构建并整体替换该目录，不能只换 exe。`pnpm pack` 的 tarball 为 52,727,403 字节（约 50.29 MiB，低于 npm 约 100 MB 限制，最大单文件 23.73 MiB）
+- helper 打包：csproj 引用 `Microsoft.WindowsAppSDK.Foundation` 2.7.2（不引用完整 `Microsoft.WindowsAppSDK` 元包，避免多出未用的 WinUI/AI/ML/Search/Widgets）和 `System.Drawing.Common` 8.0.0；构建输出约 124.4 MiB / 268 个文件。完整 Release 构建输出放在仓库 `native/win-x64` 并列入 `package.json` 的 `files`；修改 Program/csproj/图标后要重新构建并整体替换该目录，不能只换 exe。`pnpm pack` 的 tarball 为 52,727,724 字节（约 50.29 MiB，低于 npm 约 100 MB 限制，最大单文件 23.73 MiB）
 - 点击系统通知会调用 `ctx.uiWorkspace.openSession(sessionId)` 打开对应会话，并保留原有宿主唤窗请求；`uiWorkspace` 必须保留在 Client 的 `inject` 和 `package.json` 的 `dsh.client.inject` 中
 - 系统通知标题在会话名前带类型图标：提问 `❓ `、需要审批/决策 `❗ `、任务完成 `✅ `；没有会话名时图标加在回退标题（「需要你的决策」/「任务完成」）前
 - 不要重新加入“只在页面隐藏/失焦时才弹窗”的限制；当前行为是窗口在前台时也按设置弹窗
@@ -159,7 +159,7 @@
   3. 「查看完整更新日志」→ 详情文档内的「更新日志」/「Changelog」
 - 详情页不放设置页截图；截图仍只用在 README 顶部（`assets/notify-settings-screen-shot.png`）。
 - 文档必须包含 `## 使用教程` / `## Usage guide` 与 `## 更新日志` / `## Changelog`。
-- 更新日志展示**全部版本**（不是只最新一版，目前为 v1.3.2、v1.3.1、v1.3.0、v1.1.0、v1.0.0），从完整的 `CHANGELOG.zh.md` / `CHANGELOG.md` 同步：版本与各分节标题各降一级（`### vX.Y.Z - 日期`、`#### …`）。但每版的「遇到的问题与解决」/「Problems encountered and how they were resolved」一节**不放进详情页**；完整 CHANGELOG 文件仍保留这一节。
+- 更新日志展示**全部版本**（不是只最新一版，目前为 v1.4.0、v1.3.1、v1.3.0、v1.1.0、v1.0.0），从完整的 `CHANGELOG.zh.md` / `CHANGELOG.md` 同步：版本与各分节标题各降一级（`### vX.Y.Z - 日期`、`#### …`）。但每版的「遇到的问题与解决」/「Problems encountered and how they were resolved」一节**不放进详情页**；完整 CHANGELOG 文件仍保留这一节。
 - DSH 的 Markdown 只渲染绝对 HTTP(S) 链接，不把纯 `#` 相对链接渲染成链接。后两个按钮在 Markdown 中用绝对 GitHub URL 加片段 `#dsh-notify-hao-usage` / `#dsh-notify-hao-changelog`；`lib/client.js` 的 `installPluginDetailJumpLinks` 在自己的详情页里截获点击，按标题文字（中英文）滚到对应标题，使用 `scrollIntoView({ block: "start", behavior: "smooth" })`。标题找不到时回退到 GitHub 链接；带修饰键或非左键的点击不拦截。
 - 点击插件卡片进入详情后要从顶部开始：`installPluginDetailScrollReset` 在下一帧把 `[data-plugin-body]` 的 `scrollTop` 置 0（仅点击 `data-plugin-package="dsh-notify-hao"` 后生效）。
 - `locale` 与 `docs` 必须在 `package.json` 的 `files` 中随包分发。

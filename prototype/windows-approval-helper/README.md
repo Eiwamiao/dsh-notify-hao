@@ -65,11 +65,11 @@ The first proof of concept was verified against Windows: a toast with both butto
 
 Verified end to end in the test profile: a new approval started one helper, clicking the native notification button resolved the pending approval in DSH (`allowed-once`), and the helper exited. State selection was checked both ways: state 5 chose Reminder, and a temporary full-screen window produced state 2, which chose Urgent. A plain Reminder trial failed the full-screen check. The packaged helper was also extracted from the actual `.tgz` and run from `package/native/win-x64` in both states.
 
-v1.3.2 added the question preview, completion reply, and `opened` result. The option preview image and the helper reply flow were validated end to end in the local test profile.
+v1.4.0 added the question preview, completion reply, and `opened` result. The option preview image and the helper reply flow were validated end to end in the local test profile.
 
 ## Packaging notes
 
-- The self-contained build is 268 files, 130,429,300 bytes (about 124.4 MiB) uncompressed. (v1.3.1: 266 files, 129,653,123 bytes.) `pnpm pack` produces the 52,727,403-byte tarball (about 50.29 MiB) while `package.json` is still 1.3.1; all helper files are in `native/win-x64`.
+- The self-contained build is 268 files, 130,429,300 bytes (about 124.4 MiB) uncompressed. (v1.3.1: 266 files, 129,653,123 bytes.) `pnpm pack` produces the 52,727,724-byte tarball (about 50.29 MiB) for v1.4.0; all helper files are in `native/win-x64`.
 - The full build output is in `native/win-x64` in the repository. `package.json`'s `files` list includes `native/win-x64`, so the npm tarball contains all 268 helper files (verify with a tarball listing and by running the extracted helper).
 - The helper is unpackaged and calls `AppNotificationManager.Default.Register("DeepSeek Harness", iconUri)` (with a `Register()` fallback); Windows handles the COM notification activation for it.
 - The notification display name is `DeepSeek Harness` with the DSH icon (`dsh-icon.ico`, extracted from the installed DSH executable); it no longer shows `DshNotifyNativePrototype`.

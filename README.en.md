@@ -27,7 +27,7 @@ When a decision is needed or a task completes, your DSH lets you know through a 
 (Include the version — a release younger than 24 hours is resolved back to the previous one by pnpm's `minimumReleaseAge`.)
 
 ```
-dsh-notify-hao@1.3.2
+dsh-notify-hao@1.4.0
 ```
 
 ---
@@ -81,7 +81,7 @@ Everything applies immediately — no restart needed.
 2. Paste the package name **with a version** (this plugin is published on [npm](https://www.npmjs.com/package/dsh-notify-hao)):
 
    ```
-   dsh-notify-hao@1.3.2
+   dsh-notify-hao@1.4.0
    ```
 
    Do not drop the version: pnpm's `minimumReleaseAge` policy keeps a release younger than 24 hours out of automatic resolution, so the bare name resolves to the previous one. The current version is on [npm](https://www.npmjs.com/package/dsh-notify-hao?activeTab=versions).
@@ -106,13 +106,13 @@ If the update row says the install is not registered by the package manager (it 
 **Command line** — one command against the profile you actually use:
 
 ```sh
-dsh plugin --profile <your profile> add dsh-notify-hao@1.3.2
+dsh plugin --profile <your profile> add dsh-notify-hao@1.4.0
 ```
 
 **Local tarball** — in the package directory run `pnpm pack` to create the `.tgz`, then install it by its **path on disk**:
 
 ```sh
-dsh plugin --profile <your profile> add ./dsh-notify-hao-1.3.2.tgz
+dsh plugin --profile <your profile> add ./dsh-notify-hao-1.4.0.tgz
 ```
 
 (`dsh plugin add` hands its argument straight to the package manager, so it takes a local file path — a download URL will not work.)
@@ -123,7 +123,7 @@ dsh plugin --profile <your profile> add ./dsh-notify-hao-1.3.2.tgz
 dsh plugin --profile <your profile> add ./dsh-notify-hao
 ```
 
-**By hand** — add `"dsh-notify-hao": "1.3.2"` to `dependencies` in the profile's `package.json`, append `"dsh-notify-hao"` to `dsh.profile.bundles`, then run a package install (e.g. `pnpm install`) in the profile directory so the dependency lands in `node_modules`.
+**By hand** — add `"dsh-notify-hao": "1.4.0"` to `dependencies` in the profile's `package.json`, append `"dsh-notify-hao"` to `dsh.profile.bundles`, then run a package install (e.g. `pnpm install`) in the profile directory so the dependency lands in `node_modules`.
 
 The command line writes `dsh.profile.bundles` and installs the dependency for you. The package ships prebuilt artifacts and declares no lifecycle scripts, so nothing is built at install time. **Restart DSH** after installing (everyday upgrades that touch only the client half hot-reload).
 
@@ -171,7 +171,9 @@ For anyone hacking on the code (exact details live in the source comments):
 
 ## 📜 Changelog (Latest) [![View full changelog](https://img.shields.io/badge/View_full_changelog-6b7280)](CHANGELOG.md)
 
-### v1.3.2 (2026-12-21)
+### v1.4.0 (2026-12-21)
+
+**Version note**: this release is `v1.4.0` as specified by the maintainer; the `1.3.2`–`1.3.9` versions were not released (skipped).
 
 #### Plugin improvements
 
@@ -194,7 +196,7 @@ For anyone hacking on the code (exact details live in the source comments):
 #### GitHub interface updates
 
 - Updated both READMEs and the plugin detail page's usage guide with Notification richness, Popup personalization, native Windows question previews, and the task-completion reply box; also refreshed the install-version examples.
-- Added v1.3.2 entries to both READMEs, both full changelogs, and the plugin detail changelog; updated `HANDOFF.md`, `AGENTS.md`, and the helper README for the new settings and native notification protocol.
+- Added v1.4.0 entries to both READMEs, both full changelogs, and the plugin detail changelog; updated `HANDOFF.md`, `AGENTS.md`, and the helper README for the new settings and native notification protocol.
 
 #### Problems encountered and how they were resolved
 

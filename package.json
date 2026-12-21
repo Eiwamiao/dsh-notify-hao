@@ -1,6 +1,6 @@
 {
   "name": "dsh-notify-hao",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "在DSH中实现像Codex、Grok那样的系统通知！\n\n当决策或任务完成时，你的DSH会提醒你，通过提示音、弹窗（提示音的音效，弹窗显示时间......都由你自己决定！），当你正在别处操作时，DSH也能及时提醒你，点击屏幕右下角弹出的窗口即可迅速返回对话。",
   "type": "module",
   "main": "lib/index.js",

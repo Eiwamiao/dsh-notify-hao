@@ -2,7 +2,9 @@
 
 [中文](CHANGELOG.zh.md)
 
-## v1.3.2 - 2026-12-21
+## v1.4.0 - 2026-12-21
+
+**Version note**: this release is `v1.4.0` as specified by the maintainer; the `1.3.2`–`1.3.9` versions were not released (skipped).
 
 ### Plugin improvements
 
@@ -25,7 +27,7 @@
 ### GitHub interface updates
 
 - Updated both READMEs and the plugin detail page's usage guide with Notification richness, Popup personalization, native Windows question previews, and the task-completion reply box; also refreshed the install-version examples.
-- Added v1.3.2 entries to both READMEs, both full changelogs, and the plugin detail changelog; updated `HANDOFF.md`, `AGENTS.md`, and the helper README for the new settings and native notification protocol.
+- Added v1.4.0 entries to both READMEs, both full changelogs, and the plugin detail changelog; updated `HANDOFF.md`, `AGENTS.md`, and the helper README for the new settings and native notification protocol.
 
 ### Problems encountered and how they were resolved
 
