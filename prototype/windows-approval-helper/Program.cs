@@ -23,6 +23,9 @@ internal sealed class NotificationPayload
 
     // Per-type simplification: hide the question's return button (the body click still opens DSH).
     public bool HideControls { get; set; }
+
+    // Opt-in: remove the toast from Notification Center after an activation.
+    public bool RemoveAfterActivation { get; set; }
 }
 
 internal static class Program
@@ -289,21 +292,25 @@ internal static class Program
             return 2;
         }
 
-        // Clicking a button or the body activates the helper: remove the toast
-        // from Notification Center before reporting the result. Unregister alone
-        // stops activation events but leaves the already-posted toast behind, so
-        // entering the conversation would still show it in Windows' notification
-        // history.
-        try
+        if (payload.RemoveAfterActivation)
         {
-            await AppNotificationManager.Default.RemoveByTagAndGroupAsync(NotificationTag, NotificationGroup);
-            Log("REMOVED after activation");
+            // Clicking a button or the body activates the helper: remove the toast
+            // from Notification Center before reporting the result. Unregister alone
+            // stops activation events but leaves the already-posted toast behind, so
+            // entering the conversation would still show it in Windows' notification
+            // history.
+            try
+            {
+                await AppNotificationManager.Default.RemoveByTagAndGroupAsync(NotificationTag, NotificationGroup);
+                Log("REMOVED after activation");
+            }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine("could not remove activated notification: " + error.Message);
+                Log("ERROR remove-activated " + error.Message);
+            }
         }
-        catch (Exception error)
-        {
-            Console.Error.WriteLine("could not remove activated notification: " + error.Message);
-            Log("ERROR remove-activated " + error.Message);
-        }
+
 
         if (decision == "cancelled")
         {
