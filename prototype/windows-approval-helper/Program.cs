@@ -110,7 +110,10 @@ internal static class Program
                 {
                     if (line.Trim() != "cancel") continue;
                     Log("CANCEL");
-                    decision = "cancelled";
+                    // A click may have already recorded a result. Cancelling the
+                    // toast afterwards (for example when the page becomes visible)
+                    // must not overwrite an answer or a reply that is being returned.
+                    if (decision == null && replyText == null && !opened) decision = "cancelled";
                     Activated.Set();
                     break;
                 }
@@ -284,6 +287,22 @@ internal static class Program
             Log("RESULT expired remaining=" + remainingCount);
             AppNotificationManager.Default.Unregister();
             return 2;
+        }
+
+        // Clicking a button or the body activates the helper: remove the toast
+        // from Notification Center before reporting the result. Unregister alone
+        // stops activation events but leaves the already-posted toast behind, so
+        // entering the conversation would still show it in Windows' notification
+        // history.
+        try
+        {
+            await AppNotificationManager.Default.RemoveByTagAndGroupAsync(NotificationTag, NotificationGroup);
+            Log("REMOVED after activation");
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine("could not remove activated notification: " + error.Message);
+            Log("ERROR remove-activated " + error.Message);
         }
 
         if (decision == "cancelled")
