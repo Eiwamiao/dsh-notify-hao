@@ -91,8 +91,8 @@
 本修改版在 v1.9.8 基础上新增/调整了以下行为，维护时不要破坏：
 
 - 设置页不显示整体的「启用通知」总开关，也不显示独立的「系统通知」开关；整体停用由 DSH 插件页负责，设置页只保留各项功能的独立开关
-- 打开当前模式的「启用弹窗通知」时申请系统通知权限，并在该行下方显示权限状态；权限请求被拒绝时写回关闭，不得影响提示音、窗口标题提醒等其他功能
-- `enabled` 仅作为旧配置的迁移兼容字段保留：旧值 `false` 会迁移为关闭两套模式的提示音和弹窗、窗口标题提醒和重复提醒，随后复位为 `true`；迁移完成前 `enabled === false` 仍作为兼容闸门静音所有自动提醒；不要重新把它显示为设置行
+- 打开当前模式的「启用弹窗通知」时申请系统通知权限，并在该行下方显示权限状态；权限请求被拒绝时写回关闭，不得影响提示音、角标与窗口标题等其他功能
+- `enabled` 仅作为旧配置的迁移兼容字段保留：旧值 `false` 会迁移为关闭两套模式的提示音和弹窗、图标角标提醒和重复提醒，随后复位为 `true`；迁移完成前 `enabled === false` 仍作为兼容闸门静音所有自动提醒；不要重新把它显示为设置行
 - `systemNotify` 仅作为旧配置的迁移兼容字段保留：旧值 `false` 会迁移为 `alwaysPopup` 与 `awayPopup` 都关闭，随后复位为 `true`；迁移完成前 `systemNotify === false` 仍阻止弹窗；不要重新把它显示为设置行
 - `onlyWhenHidden` 默认关闭
 - 设置页在「仅在离开页面时提示」下有模式独立设置：`awaySound`、`awayPopup`、`awayPopupSeconds` 与 `alwaysSound`、`alwaysPopup`、`alwaysPopupSeconds`
@@ -104,15 +104,18 @@
   | 始终模式 | 开 | 开 | 60 秒 |
 
 - 两种模式的设置各自保存，切换 `onlyWhenHidden` 只切换当前显示的那套，不会覆盖另一套
+- 「图标角标提醒」沿用配置字段 `titleFlash`（默认 false）：只控制页面处于后台时任务栏（macOS 为 Dock）图标的数字角标，不控制窗口标题。角标统计非静音待处理数量与按 session 去重的未读完成数量，上限 99；仅 `alertLeader.isLeader()` 的页面写入，回到页面 / 0 时 `clearAppBadge()`。
+- 窗口标题由 `windowTitleContent`（默认 `["session"]`，值为 `dsh` / `session` / `status`，按点击顺序、最多两项）和 `windowTitleSeparator`（默认 `default` 或 `space`，后者为三个空格）控制。全不选或所选片段都没有内容时使用 DSH 自身标题；`status` 只在页面处于后台且有待处理 / 未读完成时显示 `待处理` / `已完成`，与 `titleFlash` 相互独立。`hideSessionName` 是未发布的原型旧字段，保留读取兼容但不再显示，也不影响行为。
+- `autoRemoveHistory` 默认 false：开启后，进入对话或页面重新可见时清除本插件留在系统通知中心的历史通知（取消 live `Notification`，并向 Host 发 `{cancel:true,cancelAll:true}`）；原生通知收到 `removeAfterActivation` 后会在激活时移除。关闭时按系统默认行为保留。
 - 声音开关控制当前模式是否播放提示音
-- 弹窗必须同时满足：当前模式的弹窗开关开启，且系统通知权限已授权（权限检查在 `showSystemNotification` 中进行）；权限被拒绝或被撤销时不得影响声音与标题提醒等其他开关
+- 弹窗必须同时满足：当前模式的弹窗开关开启，且系统通知权限已授权（权限检查在 `showSystemNotification` 中进行）；权限被拒绝或被撤销时不得影响声音、角标与窗口标题等其他开关
 - 弹窗显示时间只接受 `0` 或正整数：
   - `0` 表示插件不主动关闭系统通知
   - 正整数表示在对应秒数后由插件调用 `Notification.close()`；Windows 原生审批通知由 helper 到点调用 `RemoveByTagAndGroupAsync` 移除（tag `dsh-approval`，group `dsh-notify-hao`）
 - 当「启用弹窗通知」关闭时，弹窗显示时间输入框禁用并变灰
 - 普通弹窗是通过浏览器 `Notification` API 发出的系统通知，不是 DSH 内的自绘弹窗
 - Windows 的 `approval` 通知在原生 helper 可用且系统通知权限已授权时，改用 Windows App SDK 的交互式应用通知，带「拒绝」「允许一次」按钮。Host 路由 `/notify-hao/native-approval` 的 `POST {title, body, requestKey}` 启动 helper 并返回 `{id}`，`GET ?id=` 轮询状态；Client 收到 `allowed-once` 或 `rejected` 后调用当前 `pendingInteraction.answer(outcome)`。不另外做「取消」按钮；`cancelled` 仍来自 DSH 中止或外部审批通道
-- 原生 helper 是 `native/win-x64/DshNotifyNativePrototype.exe`（也可放 `prototype/windows-approval-helper` 的 Release 构建输出，或用 `DSH_NOTIFY_NATIVE_HELPER` 指定）。它用 `--show` 从 stdin 读第一行 `{title, body, timeoutSeconds}`（可选 `choices`、`reply`、`hideControls`），Host 不关闭 stdin，之后可再收到一行 `cancel`；取消时 helper 按 tag/group 移除通知并退出。stdout 输出 `RESULT allowed-once|rejected|expired|cancelled|opened`；任务完成回复另输出 `RESULT reply <base64 UTF-8>`。`choices` 非 null 进入只读提问预览（空数组也进入），`reply: true` 进入回复模式；两者与审批共用这一个 helper 和唯一 slot。`timeoutSeconds` 为 0 时不主动关闭；正整数时到点移除通知并输出 `RESULT expired`。同一时间只允许一个原生通知：相同 `requestKey` 的重试复用 active job，其它并发请求返回 409 并由 Client 回退普通 `Notification`；Client 发现已尝试 native 的审批或提问从 pending 列表消失后，会 `POST {cancel:true, requestKey}`，Host 向 helper 的 stdin 写 `cancel\n`，helper 清理通知后退出并释放 slot，后续通知不会因为已解决的旧 helper 仍占 slot 而被 409 回退。**改这段逻辑前先读 `prototype/windows-approval-helper/INCIDENT-2026-12-19.md`；AGENTS 只记当前约束，事故前因后果只在事故记录里。**
+- 原生 helper 是 `native/win-x64/DshNotifyNativePrototype.exe`（也可放 `prototype/windows-approval-helper` 的 Release 构建输出，或用 `DSH_NOTIFY_NATIVE_HELPER` 指定）。它用 `--show` 从 stdin 读第一行 `{title, body, timeoutSeconds}`（可选 `choices`、`reply`、`hideControls`、`removeAfterActivation`），Host 不关闭 stdin，之后可再收到一行 `cancel`；取消时 helper 按 tag/group 移除通知并退出。stdout 输出 `RESULT allowed-once|rejected|expired|cancelled|opened`；任务完成回复另输出 `RESULT reply <base64 UTF-8>`。`choices` 非 null 进入只读提问预览（空数组也进入），`reply: true` 进入回复模式；两者与审批共用这一个 helper 和唯一 slot。`timeoutSeconds` 为 0 时不主动关闭；正整数时到点移除通知并输出 `RESULT expired`。同一时间只允许一个原生 helper 和通知槽：相同 `requestKey` 的重试复用 active job；审批（优先级 3）永不替换，等待审批或新通知优先级低于旧的非审批通知时返回 409 并由 Client 回退普通 `Notification`；旧的非审批通知（提问预览 2、完成回复 1）在优先级不低于它的新通知到来时会被取消，Host 等旧 helper 退出并 Unregister 后再启动新 helper（最多等 3 秒，再 kill 并等 0.5 秒）。`removeAfterActivation: true` 时 helper 在激活后移除该通知。Client 发现已尝试 native 的审批或提问从 pending 列表消失后，会 `POST {cancel:true, requestKey}`，Host 向 helper 的 stdin 写 `cancel\n`，helper 清理通知后退出并释放 slot，后续通知不会因为已解决的旧 helper 仍占 slot 而被 409 回退。`removeAfterActivation` 与 `cancelAll` 由 v1.5.0 引入。**改这段逻辑前先读 `prototype/windows-approval-helper/INCIDENT-2026-12-19.md`；AGENTS 只记当前约束，事故前因后果只在事故记录里。**
 - 原生路径只在 helper 不可用、启动失败或 409 等情况下回退 `showSystemNotification`；`Notification.permission` 未授权时仍不弹。Windows 原生通知都使用当前模式的 `popupSeconds`（通过 `timeoutSeconds` 传给 helper）。helper 只用 `SHQueryUserNotificationState` 选择场景：`QUNS_ACCEPTS_NOTIFICATIONS`（5）用 `Reminder`，其它状态或查询失败用 `Urgent`（若支持）。B 站客户端真全屏时状态是 2，退出全屏后才变 5；**不要用等待 state 5 的方式测全屏，也不要用前台窗口矩形做全屏兜底。** 全屏时 Windows 可能在约 10 秒后把横幅收进通知中心。**不要把 Reminder 作为全屏时的场景**：全屏实测中 Reminder 只出提示音不弹横幅（2026-12-19）
 - helper 的每次运行都会把 `START`、`TIMEOUT`、`REGISTERED`、`SETTING`、`FOCUS`、`STATE`、`SCENARIO`、`EXISTING before-show/after-show`、`SHOWN`、`ACTIVATION`、`CANCEL`、`RESULT`（含 `remaining` 数）追加到 `%LOCALAPPDATA%\dsh-notify-hao\native-approval.log`；日志不写通知标题、正文和回复内容，超过 512KB 时轮换为 `.old`。`FOCUS` 用未公开的 WNF `WNF_SHEL_QUIETHOURS_ACTIVE_PROFILE_CHANGED` 查询专注配置状态（0=未开启），仅作诊断且异常被吞掉。排查“全屏有时没有横幅”时先看日志：没有对应时间的 `START` → helper 没被调起（先查是否因旧 helper 仍占 slot 被 409 回退）；有 `SCENARIO reminder` → 状态选择不对；`STATE 2 / SCENARIO urgent / SHOWN` 且 `SETTING Enabled`、`FOCUS 0`、`EXISTING after-show>=1` 但没有横幅 → Windows 的通知抑制或显示问题
 - 全屏下 Windows 11 的 `Urgent` 通知会先走隐私视图：只显示「新的重要通知」和「查看通知」，不直接显示正文与「拒绝 / 允许一次」按钮；点「查看通知」后才显示完整通知。这是 Windows 行为，不能当作插件丢按钮。
@@ -122,14 +125,14 @@
 - 「弹窗个性化」区域由 `complexityControl`（默认 false）总开关控制，下面四类通知（审批/提问/计划审阅/任务完成）各有 `hide{Type}Content`、`hide{Type}Controls` 两个按钮（默认 false，独立 `<button aria-pressed>`）。总开关关闭时四行整行变淡且按钮禁用；开启后：隐藏内容改用通用标题/提示（提问不发送选项），隐藏交互框隐藏通知内按钮/输入框/提问返回按钮（审批和完成回退到无按钮的普通系统通知，提问仍显示图片预览但不加返回按钮，点击通知仍回 DSH）。计划审阅当前没有通知内交互，`hidePlanReviewControls` 暂不改变显示。
 - Windows 原生提问预览：Client 把第一个问题的前 20 个非空选项 label 通过 `choices` 交给 helper（空数组也进入预览模式）；helper 用 `System.Drawing.Common` 画带序号和圆角卡片的 PNG 并 `SetInlineImage`，每项最多两行、超出省略。正文按每行约 22 个汉字估算、最多四行，`FitBodyForToast` 手动截断并在第 4 行末加省略号；正文超过 4 行时图片只画第一张选项卡上半截。预览只读：点击通知或「返回 DSH 选择答案」只回 DSH，不在通知内作答。`hideControls: true` 时不加返回按钮；`hideQuestionContent` 时 Client 发 `choices: []` 并把标题/正文换为通用提示；在 DSH 提交/撤销问题后由 pending 列表差集 `releaseNativeQuestion` POST cancel，helper 清理并返回 `RESULT cancelled`。预览 PNG 写在 `%LOCALAPPDATA%\dsh-notify-hao\question-preview-<pid>.png`，历史文件目前不清理。
 - Windows 任务完成回复：非子智能体且 `hideCompletionControls` 不为 true 时，Client 用 `reply: true` 启动原生 helper；helper 加输入框 `reply` 与「发送」按钮，非空文本以 `RESULT reply <base64 UTF-8>` 返回，Host 在 GET 响应中带回 `reply`，Client 通过 `ctx.sessions.scope(sessionId)` 的 conversation `send(reply)` 作为新用户消息发送（不聚焦、不调用 `answer`）。点击通知正文发 `RESULT opened` 回 DSH。helper 不可用、槽被占用、非 Windows 或权限未授权时回退普通系统通知（无输入框）。
-- helper 打包：csproj 引用 `Microsoft.WindowsAppSDK.Foundation` 2.7.2（不引用完整 `Microsoft.WindowsAppSDK` 元包，避免多出未用的 WinUI/AI/ML/Search/Widgets）和 `System.Drawing.Common` 8.0.0；构建输出约 124.4 MiB / 268 个文件。完整 Release 构建输出放在仓库 `native/win-x64` 并列入 `package.json` 的 `files`；修改 Program/csproj/图标后要重新构建并整体替换该目录，不能只换 exe。`pnpm pack` 的 tarball 为 52,727,724 字节（约 50.29 MiB，低于 npm 约 100 MB 限制，最大单文件 23.73 MiB）
+- helper 打包：csproj 引用 `Microsoft.WindowsAppSDK.Foundation` 2.7.2（不引用完整 `Microsoft.WindowsAppSDK` 元包，避免多出未用的 WinUI/AI/ML/Search/Widgets）和 `System.Drawing.Common` 8.0.0；构建输出约 124.4 MiB / 268 个文件。完整 Release 构建输出放在仓库 `native/win-x64` 并列入 `package.json` 的 `files`；修改 Program/csproj/图标后要重新构建并整体替换该目录，不能只换 exe。`pnpm pack` 的 tarball 为 52,742,219 字节（约 50.30 MiB，低于 npm 约 100 MB 限制，最大单文件 23.73 MiB）
 - 点击系统通知会调用 `ctx.uiWorkspace.openSession(sessionId)` 打开对应会话，并保留原有宿主唤窗请求；`uiWorkspace` 必须保留在 Client 的 `inject` 和 `package.json` 的 `dsh.client.inject` 中
 - 系统通知标题在会话名前带类型图标：提问 `❓ `、需要审批/决策 `❗ `、任务完成 `✅ `；没有会话名时图标加在回退标题（「需要你的决策」/「任务完成」）前
 - 不要重新加入“只在页面隐藏/失焦时才弹窗”的限制；当前行为是窗口在前台时也按设置弹窗
 - 设置页导航入口与页面标题的中文名称为「通知」（英文为 `Notifications`）；三个触发提醒的「试听 / Preview」按钮必须保持对齐，选音下拉使用固定列宽，较长名称省略显示
 - 三个选音下拉的「无」（英文 `None`）选项固定在最上方，其后才是预设音效与自定义音效
 - 「通知」页面标题字号应大于正文与导航（当前 20px / 28px），标题下当前不显示页面简介
-- 设置页按「仅在离开页面时提示」「弹窗」「弹窗个性化」「提示音」「其它」分成五个区域；「仅在离开页面时提示」不加边框，其说明文字使用正文色、分两行显示，并在左侧带一条主题色装饰竖线；「弹窗」「弹窗个性化」「提示音」「其它」是细边框卡片，边框、圆角与底色沿用 DSH 设置卡片令牌；提示音区域包含当前模式的「启用提示音」、音量、三种触发音效与自定义音效；弹窗区域包含当前模式的「启用弹窗通知」「弹窗显示时间」与「弹窗内容丰富度」；「弹窗个性化」区域包含「启用弹窗个性化」开关与四类通知各自的「隐藏内容」「隐藏交互框」按钮；其余设置在「其它」区域
+- 设置页按「仅在离开页面时提示」「弹窗」「弹窗个性化」「提示音」「其它」分成五个区域；「仅在离开页面时提示」不加边框，其说明文字使用正文色、分两行显示，并在左侧带一条主题色装饰竖线；「弹窗」「弹窗个性化」「提示音」「其它」是细边框卡片，边框、圆角与底色沿用 DSH 设置卡片令牌；提示音区域包含当前模式的「启用提示音」、音量、三种触发音效与自定义音效；弹窗区域包含当前模式的「启用弹窗通知」「弹窗显示时间」与「弹窗内容丰富度」；「弹窗个性化」区域包含「启用弹窗个性化」开关与四类通知各自的「隐藏内容」「隐藏交互框」按钮；「其它」区域包含图标角标提醒、预览窗口标题显示内容、历史通知从系统通知中心自动移除、子智能体提醒、重复提醒、静音时段与自动检查更新等
 - 「启用弹窗通知」标题下不显示说明小字，仅保留权限状态提示；「启用提示音」、音量、三种触发音效标题下也不显示说明小字；自定义音效等其它说明保留
 - 自定义音效限制：3 个槽位，单文件不超过 3MB，解码后时长 0.15–15 秒，峰值低于 0.001 的静音文件会被拒绝；格式支持 mp3 / wav / ogg / m4a / flac；界面说明必须体现这些限制
 - 设置页各区域内的行内容统一左对齐，不加额外行缩进；“秒”单位样式属于已确认的 UI 约定，修改布局时不要意外破坏
@@ -159,7 +162,7 @@
   3. 「查看完整更新日志」→ 详情文档内的「更新日志」/「Changelog」
 - 详情页不放设置页截图；截图仍只用在 README 顶部（`assets/notify-settings-screen-shot.png`）。
 - 文档必须包含 `## 使用教程` / `## Usage guide` 与 `## 更新日志` / `## Changelog`。
-- 更新日志展示**全部版本**（不是只最新一版，目前为 v1.4.0、v1.3.1、v1.3.0、v1.1.0、v1.0.0），从完整的 `CHANGELOG.zh.md` / `CHANGELOG.md` 同步：版本与各分节标题各降一级（`### vX.Y.Z - 日期`、`#### …`）。但每版的「遇到的问题与解决」/「Problems encountered and how they were resolved」一节**不放进详情页**；完整 CHANGELOG 文件仍保留这一节。
+- 更新日志展示**全部版本**（不是只最新一版，目前为 v1.5.0、v1.4.0、v1.3.1、v1.3.0、v1.1.0、v1.0.0），从完整的 `CHANGELOG.zh.md` / `CHANGELOG.md` 同步：版本与各分节标题各降一级（`### vX.Y.Z - 日期`、`#### …`）。但每版的「遇到的问题与解决」/「Problems encountered and how they were resolved」一节**不放进详情页**；完整 CHANGELOG 文件仍保留这一节。
 - DSH 的 Markdown 只渲染绝对 HTTP(S) 链接，不把纯 `#` 相对链接渲染成链接。后两个按钮在 Markdown 中用绝对 GitHub URL 加片段 `#dsh-notify-hao-usage` / `#dsh-notify-hao-changelog`；`lib/client.js` 的 `installPluginDetailJumpLinks` 在自己的详情页里截获点击，按标题文字（中英文）滚到对应标题，使用 `scrollIntoView({ block: "start", behavior: "smooth" })`。标题找不到时回退到 GitHub 链接；带修饰键或非左键的点击不拦截。
 - 点击插件卡片进入详情后要从顶部开始：`installPluginDetailScrollReset` 在下一帧把 `[data-plugin-body]` 的 `scrollTop` 置 0（仅点击 `data-plugin-package="dsh-notify-hao"` 后生效）。
 - `locale` 与 `docs` 必须在 `package.json` 的 `files` 中随包分发。

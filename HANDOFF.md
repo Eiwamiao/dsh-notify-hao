@@ -1,4 +1,4 @@
-# 维护交接（2026-12-21，v1.4.0 已发布）
+# 维护交接（2026-12-21，v1.5.0 待发布）
 
 新对话开始前，先完整阅读：
 
@@ -9,14 +9,14 @@
 5. `package.json`
 6. `prototype/windows-approval-helper/INCIDENT-2026-12-19.md` — Windows 原生审批通知的完整事故记录
 
-## 当前状态（2026-12-21，v1.4.0 已发布）
+## 当前状态（2026-12-21，v1.5.0 待发布）
 
 - 仓库：`D:\Deepseek\notify-plugin\dsh-plugin-task-completion-notifications`
-- `main` 已到 v1.4.0（`5ac9769`，annotated tag `v1.4.0` 指向它），并已推送到 origin；上一版 v1.3.1 的 tag 仍指向 `3317f83`。npm 的 `latest` 为 `1.4.0`（2026-12-21T05:54:18Z 发布，gitHead `c2ceb1d`），GitHub Release 已创建：https://github.com/Eiwamiao/dsh-notify-hao/releases/tag/v1.4.0 。用户明确要求**先不要录入插件市场**（尚未提交，也不要自动提交）。
-- 测试分支 `test/v1.4.0-prep` 已完全合并且本地已删除，远端没有 test 分支；准备提交 `64d3bdf` 与发布提交 `5ac9769` 都在 main 历史里。本次发布同步了新功能源码、helper 源码、`native/win-x64`（268 个文件）、v1.4.0 的中英文 CHANGELOG / README / 详情页 / 维护文档，并修复了 Host 未转发 `hideControls` 的发布前缺陷。
-- 打包验证（v1.4.0）：289 entries、52,727,724 字节（约 50.29 MiB）；原生目录 268 个文件、130,429,300 字节（约 124.4 MiB）。
-- 本机 desktop profile 的安装副本是手工同步的实验版，`lib/index.js` 仍缺 `hideControls` 转发；1.4.0 已发布，可在插件页更新到正式包，不要以 node_modules 作为发布源码。
-- 发布已完成：用户手动 `npm publish`（首次因本地未登录返回 401/404，`npm login` 后重试成功），npm 上 `latest` 为 `1.4.0`；GitHub Release 已用同 tag 创建，正文取 `CHANGELOG.zh.md` 的 v1.4.0 条目（去掉版本标题）。**本轮不录入插件市场。**
+- `main` 仍为 v1.4.0（`0283d6d`；annotated tag `v1.4.0` 仍指向它），npm latest 为 `1.4.0`，GitHub Release v1.4.0 已存在。用户指定下一版为 **v1.5.0**。
+- 测试分支 `test/taskbar-badge` 已完成 v1.5.0 发布准备：`package.json` 已改为 `1.5.0`；中英文 README / CHANGELOG / 详情页、`AGENTS.md`、本文件与 helper README 均已同步。**尚未合并 main、尚未打 tag、尚未 push、尚未 npm publish、尚未创建 GitHub Release；不要录入插件市场。**
+- 下一步需用户明确同意后：把测试分支合并到 main → 提交并打 annotated tag `v1.5.0` → 推送 main 和 tag → 用户手动 `npm publish` → 等 npm 可查后创建 GitHub Release → 删除本地与 origin 的 `test/taskbar-badge`。
+- 打包验证（v1.5.0）：289 entries、52,742,219 字节（约 50.30 MiB）；native/win-x64 268 个文件、130,432,720 字节（约 124.4 MiB）。
+- 本机 desktop profile 的安装副本是手工同步的实验代码，不能作为发布来源；最终以仓库和实际 tarball 为准。
 
 ## v1.3.1 已发布的主要内容
 
@@ -32,6 +32,13 @@
 - 发布前修复：Host 需要把 `hideControls` 写入 helper 输入；`lib/index.js` 已加 `const hideControls = input?.hideControls === true` 与 `if (hideControls) helperInput.hideControls = true`。
 - helper 源码新增 `prototype/windows-approval-helper/OptionPreviewImage.cs`；`DshNotifyNativePrototype.csproj` 增加 `System.Drawing.Common` 8.0.0。
 - README / DETAIL 的教程已同步「弹窗内容丰富度」「弹窗个性化」与 Windows 原生通知的说明；设置页截图仍为 v1.3.1 的旧图（见「已知坑」）。
+
+## v1.5.0 准备内容
+
+- 详见 `CHANGELOG.zh.md` 的 v1.5.0 条目。新增图标角标提醒、窗口标题内容多选（DSH / 当前会话名 / 任务状态，最多两项，可选连接符）、历史通知从系统通知中心自动移除（默认关闭）；原生通知槽支持非审批通知按优先级替换；修复取消请求可能覆盖点击结果的问题。
+- Host 路由新增 `cancelAll` 与移除辅助逻辑；helper 新增 `RemoveAfterActivation` 与取消结果保护；Host 启动新 helper 前取消旧的非审批 helper 并等待其退出。
+- 配置字段：`titleFlash` 现在只控制数字角标；新增 `windowTitleContent`、`windowTitleSeparator`、`autoRemoveHistory`；`hideSessionName` 仅作为未发布的旧原型字段保留。
+- 文档：README / DETAIL 的教程、功能说明和已知限制已同步；helper README 协议更新。README 顶部设置页截图仍是 v1.3.1 旧图，未包含 v1.5.0 新设置。
 
 ## 下一版更新流程
 
@@ -60,7 +67,10 @@
 - helper 构建引用 `Microsoft.WindowsAppSDK.Foundation` 2.7.2 和 `System.Drawing.Common` 8.0.0；改 helper 必须 `dotnet build` 后整体替换 `native/win-x64`（现 268 个文件），不能只换 exe。
 - v1.4.0 的 `hideControls` 必须由 Host 转发给 helper；`hidePlanReviewControls` 目前没有通知内交互可隐藏，暂不改变显示。
 - 提问预览 PNG 写在 `%LOCALAPPDATA%\dsh-notify-hao\question-preview-<pid>.png`，历史文件目前不清理。
-- README 顶部设置页截图仍是 v1.3.1 的旧图，待有空重拍；文字说明与 v1.4.0 功能已同步。
+- README 顶部设置页截图仍是 v1.3.1 的旧图，待有空重拍；文字说明与 v1.5.0 功能已同步。
+- 原生通知仍只有一个 helper 槽；Windows App SDK 没有“通知被收进通知中心”的事件，旧的非审批 helper 会活到点击、取消或超时，或被优先级不低于它的新通知替换。
+- 之前讨论的“隐藏状态”尚未实现：目前未确认“状态”对四类通知分别指哪句文案，不要当作 v1.5.0 功能。
+- v1.5.0 的窗口标题由 `windowTitleContent` / `windowTitleSeparator` 控制，默认只显示当前会话名；旧 `titleFlash` 的标题前缀逻辑已移除。
 
 ## 参考提交
 

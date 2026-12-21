@@ -8,13 +8,43 @@
 4. Popups: in the “Popups” card, turn on “Enable popup notifications” for the current mode and set “Popup display time” (0 means the plugin never closes it). The first enable asks for OS notification permission; on Windows, approval requests use the native interactive notification with 「拒绝」/「允许一次」 buttons and completion notifications include a reply box when the helper is available.
 5. Choose “Notification richness”: “Simple” shows only the alert type and a generic prompt; “Rich” (the default) shows the option-image preview for questions on Windows. The completion reply box is independent of this setting.
 6. Popup personalization: turn on “Enable popup personalization”, then set “Hide content” and “Hide controls” separately for approval, question, plan review, and completion notifications; the rows are disabled while the master switch is off.
-7. Custom sounds: add up to three under “Other”. Supported formats are mp3 / wav / ogg / m4a / flac; each file must be at most 3 MB and 0.15–15 seconds long, and may not be silent. Added sounds become available in the sound pickers above.
-8. More options: the same “Other” card has sub-agent alerts, window title alerts, repeat interval, quiet hours, and automatic update checks.
-9. To stop all notifications, disable this plugin on the DSH **Plugins** page; to silence just one kind, use its own switch.
+7. “App icon badge alert”: when on, while the page is hidden the taskbar (Dock on macOS) icon shows the pending / finished reminder count, which clears on return.
+8. “Preview window title content”: choose up to two of DSH, Current conversation name, and Task status in click order, with a Default or Space connector; by default only Current conversation name is selected. With no selection the DSH default title is used; Task status appears only while the page is hidden with pending or unread completions, and clears on return.
+9. “Auto-remove notification history from Notification Center”: off by default; when on, entering a conversation or returning to DSH removes this plugin's notifications still in Notification Center, and a notification is removed after it is activated.
+10. Custom sounds: add up to three under “Other”. Supported formats are mp3 / wav / ogg / m4a / flac; each file must be at most 3 MB and 0.15–15 seconds long, and may not be silent. Added sounds become available in the sound pickers above.
+11. More options: the same “Other” card has sub-agent alerts, repeat interval, quiet hours, and automatic update checks.
+12. To stop all notifications, disable this plugin on the DSH **Plugins** page; to silence just one kind, use its own switch.
 
 Clicking a system notification returns to the window and opens that conversation. To install or update, add `dsh-notify-hao@<version>` under **Plugins**; when a newer version exists, click **Update to <version>** on this plugin's page.
 
 ## Changelog
+
+### v1.5.0 - 2026-12-21
+
+**Version note**: this release is `v1.5.0` as specified by the maintainer; `1.4.1`–`1.4.9` were not released (skipped).
+
+#### Plugin improvements
+
+- Added “App icon badge alert”: while the page is hidden, the taskbar icon (Dock on macOS) shows a numeric badge for pending and unread completion reminders, capped at 99, and clears when you return to the page. Only the elected speaking page writes it, avoiding duplicate counts across windows; muted pending items and already-seen completions are not counted, and a session counts once.
+- Added “Preview window title content”: choose up to two of DSH, Current conversation name, and Task status in click order, joined by Default (space, em dash, space) or Space (three spaces). Selected options are highlighted with order numbers 1/2. The default selection is Current conversation name only; with no selection, or when neither chosen piece has content, DSH's own title is used. Missing pieces are skipped. Task status shows 待处理 / 已完成 only while the page is in the background with pending or unread completions, and clears after returning to DSH. The old window-title text prefix from App icon badge alert is now this title-content choice; App icon badge alert controls only the numeric badge.
+- Added “Auto-remove notification history from Notification Center” (off by default): when on, entering a conversation or returning to DSH removes this plugin's notifications from Notification Center; opening, sending a reply, allowing, or rejecting from a notification also removes that toast. When off, the system's default retention applies.
+- Improved the Windows native notification slot: when a previous question preview or completion notification still holds the native helper, a new native notification no longer falls back directly to a plain text notification. It cancels the old non-approval notification and starts a new helper after the old process exits. A new notification may replace an old one when its priority is not lower, including another of the same kind; a pending approval is never replaced.
+- Fixed a race where a cancel request arriving just after a notification click had recorded allow, reject, reply, or open could overwrite the click result.
+
+#### Layout improvements
+
+- In “Other”, added the “App icon badge alert” switch (renamed from “Window title alert”), the “Auto-remove notification history from Notification Center” switch, and the “Preview window title content” row. The row has three option buttons numbered in click order, a “Connector” segmented choice of “Default / Space” on the right, and a caption that changes with the latest click.
+- Removed the obsolete window-title prefix explanation from the “App icon badge alert” row; it now describes only the numeric badge.
+- Added matching Chinese and English captions for the new settings.
+
+#### Bug fixes
+
+- None.
+
+#### GitHub interface updates
+
+- Updated both READMEs and the plugin detail page's usage guide with App icon badge alert, Preview window title content, auto-removal of notification history, and native notification replacement; also refreshed the install-version examples.
+- Added v1.5.0 entries to both READMEs, both full changelogs, and the plugin detail changelog; updated `HANDOFF.md`, `AGENTS.md`, and the helper README for the new settings and native notification protocol.
 
 ### v1.4.0 - 2026-12-21
 
